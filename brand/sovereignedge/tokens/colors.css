@@ -1,0 +1,49 @@
+:root{
+  /* ---- Brand identity (marketing surfaces: logo, social, marketing site) ---- */
+  --brand-navy:#0d0f14;
+  --brand-cream:#f4f2ec;
+  --brand-gold:#bf9540;
+  --brand-gold-bright:#e09a20;
+
+  /* ---- Product palette — "The Ledger" v0.5 (warm editorial) ---- */
+  --ink:#1a1714;
+  --rust:#9c3f1e;
+  --forest:#2f6e4f;
+  --loss:#a8341f;
+  --brass:#9a7d3e;
+
+  /* Surfaces */
+  --paper:#faf8f4;
+  --fog:#f4f1ea;
+  --card:#ffffff;
+  --drawer:#f7f3ec;
+
+  /* Lines */
+  --hairline:#e6e1d8;
+  --line:#efe9df;
+  --grid:#f1ece3;
+
+  /* Text hierarchy */
+  --muted-text:#9a9186;
+  --dim-text:#6b6258;
+  --faint-text:#bbae9d;
+
+  /* Accent tints */
+  --rust-soft:rgba(156,63,30,.05);
+  --warm-tint:#faece6;
+  --warm-tint-bdr:#f0d8cd;
+  --brass-tint:#faf3e6;
+  --forest-soft:#2f6e4f;
+
+  /* Ribbon — the one dark surface in the product */
+  --ribbon-bg:#1a1714;
+  --ribbon-text:#cdbfae;
+  --ribbon-dim:#7a6d5c;
+  --ribbon-accent:#c8743e;
+
+  /* Semantic 4-tier status system (drawdown / rule compliance / lifecycle) */
+  --status-healthy-bar:#2f6e4f; --status-healthy-badge-bg:#eaf4ee; --status-healthy-badge-text:#2f6e4f;
+  --status-warning-bar:#c8743e; --status-warning-badge-bg:#fdf3ec; --status-warning-badge-text:#b8621e;
+  --status-danger-bar:#9c3f1e;  --status-danger-badge-bg:#faece6; --status-danger-badge-text:#9c3f1e; --status-danger-card-border:#f0d8cd;
+  --status-locked-bar:#a8341f;  --status-locked-badge-bg:#fde8e4; --status-locked-badge-text:#a8341f; --status-locked-card-border:#f0c4ba; --status-locked-card-bg:#fffaf9;
+}

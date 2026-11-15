@@ -1,0 +1,12 @@
+@font-face{font-family:'Newsreader';src:url('../assets/fonts/newsreader-400-600-normal.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap;}
+@font-face{font-family:'Newsreader';src:url('../assets/fonts/newsreader-400-500-italic.woff2') format('woff2');font-weight:400 500;font-style:italic;font-display:swap;}
+@font-face{font-family:'Hanken Grotesk';src:url('../assets/fonts/hanken-grotesk-400-700-normal.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;}
+@font-face{font-family:'JetBrains Mono';src:url('../assets/fonts/jetbrains-mono-400-600-normal.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap;}
+@font-face{font-family:'Geist';src:url('../assets/fonts/GeistSans-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
+
+:root{
+  --font-serif:'Newsreader',Georgia,'Times New Roman',serif;   /* headings, big numbers, wordmark */
+  --font-ui:'Hanken Grotesk',system-ui,-apple-system,sans-serif; /* body, labels, buttons, eyebrows */
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; /* data only: $, %, dates, codes */
+  --font-brand:'Geist','Inter',sans-serif; /* marketing lockups (SELogo wordmark) */
+}

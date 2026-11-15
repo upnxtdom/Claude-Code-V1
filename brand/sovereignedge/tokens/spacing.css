@@ -1,0 +1,14 @@
+:root{
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-7:32px;
+  --space-8:40px;
+  --sidebar-w:200px;
+  --shell-main-pad:30px 38px 70px;
+  --breakpoint-tablet:1120px;
+  --breakpoint-mobile:640px;
+}
