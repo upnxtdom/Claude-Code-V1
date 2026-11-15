@@ -40,9 +40,25 @@ brand/
 
 ## Status
 
-| System | Tokens | Spec | Binary assets |
-|---|---|---|---|
-| SovereignEdge | ✅ recovered | ✅ recovered | ⬜ pending zip export |
-| DomCaldwellTV | ✅ recovered | ⬜ pending | ⬜ pending zip export |
+| System | Tokens | Spec | Voice | Decisions | Binary assets |
+|---|---|---|---|---|---|
+| SovereignEdge | ✅ | ✅ | ✅ | ✅ closed | ⬜ pending zip export |
+| DomCaldwellTV | ✅ | ✅ | ✅ | ✅ closed | ⬜ pending zip export |
 
 Binary assets (logos, fonts, thumbnails) cannot be pulled programmatically. See `MIGRATION.md`.
+
+## Also here
+
+| File | What it is |
+|---|---|
+| `DECISIONS.md` | Every brand decision, its reasoning, counter-evidence, and how to reverse it |
+| `MIGRATION.md` | Claude Design shutdown inventory and checklist |
+| `SPLIT.md` | How to carve this into its own repo or npm package, and when not to |
+| `package.json` | Consumable as `@domcaldwell/brand` |
+| `scripts/check-brand.sh` | Automated compliance check — run it in CI |
+
+## Verify
+
+```bash
+bash brand/scripts/check-brand.sh
+```

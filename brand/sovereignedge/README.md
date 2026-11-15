@@ -42,6 +42,13 @@ GitHub: **[upnxtdom/SovereignEdgeLocal](https://github.com/upnxtdom/SovereignEdg
 - **No emoji anywhere in UI copy.** Only glyphs: pulse-dot, status dot, warning triangle, lock, and arrows (↗ → ⇄).
 - Numbers are always exact and unrounded — never "a few" or "several".
 
-## Open issue — logo mismatch
+## Primary mark — RESOLVED (D-001)
 
-The uploaded logo files render a simplified two-rectangle "ledger" glyph on navy + gold. The app's own code (`SELogo.tsx`) defines a different official mark — a 3-bar "portcullis" Gate Mark in amber on dark. Both exist in the codebase's `public/logo-pack/`. **Decide which one is canonical and kill the other.** Two logos is zero logos.
+| Role | Mark |
+|---|---|
+| **Primary** | **Gate Mark** — 3-bar portcullis, amber on dark. Defined in `SELogo.tsx`, shipped in `public/logo-pack/`. |
+| Deprecated | Two-rectangle ledger glyph, navy + gold (the September 2026 uploads). |
+
+**Why:** the product gates trading behind a pre-session checklist. The mark and the mechanic are the same idea, which is what ownable looks like. The ledger glyph describes the format; the Gate Mark makes the argument.
+
+Counter-evidence and reversal steps: `brand/DECISIONS.md`, D-001.

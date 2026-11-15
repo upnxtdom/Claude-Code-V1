@@ -52,8 +52,14 @@ A **sovereign trading + content brand** built around futures/stocks education, t
 - Imagery: warm red/amber dominant, green as stark contrast. Portraits are **cutouts**. Candlestick overlays recur. No illustrations, no corporate stock photo, **no blue or purple.**
 - Icons: unicode first (`↑ ↓ ✓ ✗ ⚠ · — ⇩ ⇪ +`). If a real icon set is needed, Lucide at 16–20px, stroke 1.5. **Never draw icon SVGs from scratch.**
 
-## Open decisions
+## Resolved decisions
 
-1. **Gold.** Codebase uses `#FFD700`; brief specifies `#D4AF37`. Both kept as `--accent-gold` (D4AF37, primary) and `--accent-gold-alt`. Confirm.
-2. **Loss red.** `#FF0055` (hero/brand anchor) vs `#FF3D3D` (destructive UI only). Both kept. Confirm.
-3. **Display/stat fonts.** Canva templates use faces that couldn't be verified. Shipped files are Bebas Neue + Barlow Condensed. Confirm or supply the real TTFs.
+| # | Subject | Call |
+|---|---|---|
+| D-002 | Gold | **`#D4AF37`** primary. `#FFD700` is `--accent-gold-alt`, secondary/pending only. On black it would compete with the neon green for hero status; D4AF37 sits back and reads as actual metal. |
+| D-003 | Loss red | **`#FF0055`** is the brand anchor (hero art, thumbnails, loss-confession content). `#FF3D3D` is destructive UI only. A brand red and a system red are different jobs. |
+| D-004 | Display / stat faces | **Bebas Neue** (display) + **Barlow Condensed 900** (stat). Locked. Shrikhand and Archivo Black were speculative substitutes with no files behind them. |
+
+Full reasoning and reversal steps: `brand/DECISIONS.md`.
+
+**Residual risk on D-004:** if a Canva template uses a different face, thumbnails drift from the back catalog. Open any T-01…T-05 template, read the font name, drop the TTF in `assets/fonts/` if it differs. Ten-minute fix.

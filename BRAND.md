@@ -58,18 +58,20 @@ In order:
 
 ---
 
-## Open decisions — do NOT guess these
+## Resolved decisions
 
-These are unresolved. If your work depends on one, **ask instead of picking**:
+All four previously-open brand conflicts are **closed**. Full reasoning, counter-evidence, and reversal steps live in `brand/DECISIONS.md`.
 
-| # | Conflict | Status |
-|---|---|---|
-| 1 | **SovereignEdge logo** — uploaded two-rectangle ledger glyph vs the coded 3-bar portcullis "Gate Mark" in `SELogo.tsx` | Unresolved. Both live in `public/logo-pack/`. |
-| 2 | **DCTV gold** — `#D4AF37` (currently primary) vs `#FFD700` | Unresolved |
-| 3 | **DCTV loss red** — `#FF0055` (hero/brand) vs `#FF3D3D` (destructive UI) | Both retained, roles assigned, unconfirmed |
-| 4 | **DCTV display/stat faces** — Canva originals unverified; shipped as Bebas Neue + Barlow Condensed | Unconfirmed |
+| # | Subject | Call | Confidence |
+|---|---|---|---|
+| D-001 | SovereignEdge primary mark | **Gate Mark** (3-bar portcullis) — the ledger glyph is deprecated | Medium |
+| D-002 | DCTV gold | **`#D4AF37`** primary; `#FFD700` is `--accent-gold-alt` only | High |
+| D-003 | DCTV loss red | **`#FF0055`** brand anchor; `#FF3D3D` destructive UI only | High |
+| D-004 | DCTV display/stat faces | **Bebas Neue** + **Barlow Condensed 900** | High |
 
----
+Use these. Do not relitigate them mid-task. If one is genuinely wrong, say so and reverse it in `DECISIONS.md` — that is a deliberate act with a paper trail, not a silent override.
+
+**D-001 carries real counter-evidence** (the ledger glyph was the more recent deliberate upload). Read that entry before producing final logo assets.
 
 ## Step 4 — the asset rule
 
@@ -80,6 +82,14 @@ A logo variant, a font file, a token, a thumbnail template, a component spec —
 Tools consume `brand/`. Tools do not hold brand.
 
 ---
+
+## Automated enforcement
+
+```bash
+bash brand/scripts/check-brand.sh
+```
+
+Scans the repo for chart-library imports, confetti, hex colors absent from the token files, and out-of-scale radii. Exits non-zero on violations. Wire it into CI and into your pre-commit hook. Documentation that nothing checks is decoration.
 
 ## Pre-ship checklist
 

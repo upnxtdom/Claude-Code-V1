@@ -1,0 +1,41 @@
+{
+  "name": "@domcaldwell/brand",
+  "version": "0.1.0",
+  "description": "Brand vault for SovereignEdge and DomCaldwellTV. Design tokens, type systems, and brand law. Vendor-independent by design.",
+  "license": "UNLICENSED",
+  "private": false,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./README.md",
+    "./sovereignedge": "./sovereignedge/styles.css",
+    "./sovereignedge/base": "./sovereignedge/base.css",
+    "./sovereignedge/tokens/colors": "./sovereignedge/tokens/colors.css",
+    "./sovereignedge/tokens/typography": "./sovereignedge/tokens/typography.css",
+    "./sovereignedge/tokens/spacing": "./sovereignedge/tokens/spacing.css",
+    "./sovereignedge/tokens/effects": "./sovereignedge/tokens/effects.css",
+    "./domcaldwelltv": "./domcaldwelltv/tokens/colors_and_type.css",
+    "./assets/*": "./*/assets/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "sovereignedge",
+    "domcaldwelltv",
+    "README.md",
+    "DECISIONS.md",
+    "MIGRATION.md",
+    "scripts"
+  ],
+  "scripts": {
+    "check": "bash scripts/check-brand.sh"
+  },
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "brand",
+    "sovereignedge",
+    "domcaldwelltv"
+  ]
+}

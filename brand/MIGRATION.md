@@ -21,6 +21,10 @@ Two systems share the name "SovereignEdge Design System." After the move you wil
 
 - [x] Recover SovereignEdge tokens, base.css, canonical spec into `brand/sovereignedge/`
 - [x] Recover DomCaldwellTV tokens into `brand/domcaldwelltv/`
+- [x] Capture brand voice and visual foundations for both systems
+- [x] Write `BRAND.md` contract + `CLAUDE.md` hook so agents read it automatically
+- [x] Close the four open brand decisions (`brand/DECISIONS.md`)
+- [x] Package the vault as `@domcaldwell/brand` with an automated compliance check
 - [ ] Export zip: SovereignEdge (Sep 8) — Share > Project HTML > Project archive > Export
 - [ ] Export zip: DomCaldwellTV — same path
 - [ ] Export zip: SovereignEdge (Oct 21) — same path

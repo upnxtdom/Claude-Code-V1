@@ -15,6 +15,14 @@ Shortcut for the impatient:
 
 Any reusable brand asset you create is committed to `brand/` in the same change. An asset that lives only in a third-party tool does not exist.
 
-## Open decisions
+## Brand decisions
 
-`BRAND.md` lists four unresolved brand conflicts. Do not silently pick one — ask.
+All four previously-open brand conflicts are closed — see `brand/DECISIONS.md`. Use the resolved values; do not relitigate them mid-task. If one is genuinely wrong, reverse it in `DECISIONS.md` with a note. That is a deliberate act with a paper trail, not a silent override.
+
+## Before you commit visual work
+
+```bash
+bash brand/scripts/check-brand.sh
+```
+
+Exits non-zero on chart-library imports, confetti, untokenized hex colors, or out-of-scale radii. Fix what it finds, or document the exception in `brand/DECISIONS.md`.
