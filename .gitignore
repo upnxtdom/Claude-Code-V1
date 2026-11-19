@@ -1,0 +1,3 @@
+# Personal memory/context exports — contain identity and business details.
+# Kept local by default; commit deliberately if you want them versioned.
+exports/
