@@ -1,0 +1,3 @@
+# Real Slack identifiers must never reach the remote.
+# This file holds live workspace/channel/user IDs for pasting into claude.ai.
+prompt.txt
