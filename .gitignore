@@ -1,0 +1,3 @@
+# v2 video projects manage their own git history and media store (`v2 save` / `v2 push`).
+# Nesting one here would commit a broken gitlink, so it is tracked by v2, not by this repo.
+video/
