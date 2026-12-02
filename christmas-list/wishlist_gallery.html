@@ -1,0 +1,291 @@
+<title>Caldwell Christmas Books</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: fixed toolbar rail over a dense cover grid; stacks to one column on phones. */
+:root {
+  --bg: #f2f4f1;
+  --surface: #ffffff;
+  --surface-2: #e7ebe6;
+  --fg: #16201b;
+  --fg-dim: #5a6a60;
+  --line: #d2dacf;
+  --accent: #8a6a1f;
+  --accent-soft: #f0e6cc;
+  --holly: #1f5340;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1511;
+    --surface: #18201a;
+    --surface-2: #212b23;
+    --fg: #e8eee9;
+    --fg-dim: #96a79b;
+    --line: #2c372f;
+    --accent: #d8b05a;
+    --accent-soft: #2a2317;
+    --holly: #5fbf9b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1511;
+  --surface: #18201a;
+  --surface-2: #212b23;
+  --fg: #e8eee9;
+  --fg-dim: #96a79b;
+  --line: #2c372f;
+  --accent: #d8b05a;
+  --accent-soft: #2a2317;
+  --holly: #5fbf9b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 56px;
+}
+header { padding-block: 40px 28px; border-bottom: 1px solid var(--line); }
+.eyebrow {
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600; margin: 0 0 10px;
+}
+h1 {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1.05;
+  letter-spacing: -.02em; margin: 0 0 14px; text-wrap: balance;
+}
+.lede { color: var(--fg-dim); max-width: 60ch; margin: 0 0 22px; }
+.lede a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.stat .k {
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--fg-dim); font-weight: 600;
+}
+.stat .v {
+  font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.toolbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  padding-block: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+input[type="search"], select {
+  font: inherit; font-size: 14px; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 10px;
+}
+input[type="search"] { flex: 1 1 200px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  background: transparent; color: var(--fg-dim);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+}
+.chip[aria-pressed="true"] {
+  background: var(--accent-soft); color: var(--accent);
+  border-color: var(--accent); font-weight: 600;
+}
+.chip:focus-visible, .card a:focus-visible, select:focus-visible,
+input:focus-visible, .ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ghost {
+  font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 12px;
+}
+.count { font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.grid {
+  display: grid; gap: 22px 18px; padding-block: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(166px, 1fr));
+}
+.card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cover {
+  display: block; position: relative; aspect-ratio: 2 / 3;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px;
+  overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.1);
+}
+.cover img { width: 100%; height: 100%; object-fit: contain; display: block; max-width: 100%; }
+.idx {
+  position: absolute; top: 0; left: 0;
+  background: var(--surface); color: var(--fg-dim);
+  font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums;
+  padding: 2px 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.t {
+  font-family: var(--font-display); font-size: 14px; line-height: 1.25;
+  margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.t a { color: var(--fg); text-decoration: none; }
+.t a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.by {
+  font-size: 11.5px; color: var(--fg-dim); margin: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.price {
+  font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--holly);
+}
+.price .from { font-size: 10px; font-weight: 500; color: var(--fg-dim); }
+.meta { font-size: 11px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.tag {
+  display: inline-block; font-size: 9.5px; letter-spacing: .08em;
+  text-transform: uppercase; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft); border-radius: 3px; padding: 1px 5px;
+}
+.empty { padding: 48px 0; color: var(--fg-dim); text-align: center; }
+footer {
+  border-top: 1px solid var(--line); padding-block: 22px;
+  font-size: 12px; color: var(--fg-dim);
+}
+footer code {
+  background: var(--surface-2); padding: 1px 5px; border-radius: 3px;
+  font-size: 11px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover { transition: box-shadow .18s ease, transform .18s ease; }
+  .card:hover .cover { box-shadow: 0 6px 18px rgba(0,0,0,.16); transform: translateY(-2px); }
+}
+@media (max-width: 420px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 14px; }
+}
+</style>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Amazon list &middot; captured December 2, 2026</p>
+    <h1>Caldwell Christmas Books</h1>
+    <p class="lede">Every item on the list, with cover, current Amazon price and a direct product link. Prices are a snapshot from December 2, 2026 and move daily &mdash; treat them as a guide. <a href="https://www.amazon.com/hz/wishlist/ls/2KLU3X5UGL04N" target="_blank" rel="noopener">Open the live list on Amazon &rarr;</a></p>
+    <div class="stats">
+      <div class="stat"><div class="k">Items</div><div class="v">113</div></div>
+      <div class="stat"><div class="k">Books</div><div class="v">108</div></div>
+      <div class="stat"><div class="k">List total</div><div class="v">$2,836</div></div>
+      <div class="stat"><div class="k">Books only</div><div class="v">$1,798</div></div>
+      <div class="stat"><div class="k">Median book</div><div class="v">$14.99</div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search title or author" aria-label="Search title or author" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+    <select id="sort" aria-label="Sort order">
+      <option value="list">List order</option>
+      <option value="asc">Price: low to high</option>
+      <option value="desc">Price: high to low</option>
+      <option value="rating">Highest rated</option>
+      <option value="title">Title A&ndash;Z</option>
+    </select>
+    <button class="ghost" id="copy" type="button">Copy links</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Nothing matches that search.</p>
+
+  <footer>
+    Covers and prices from amazon.com. Machine-readable versions live beside this page as
+    <code>amazon_wishlist.csv</code> and <code>amazon_wishlist.json</code>.
+  </footer>
+</div>
+<script>
+const ITEMS = [{"n":1,"a":"1942121318","t":"Know Yourself, Know Your Money: Discover WHY you handle money the way you do, and WHAT to do about it!","u":"Rachel Cruze, Dave Ramsey","c":"book","f":"Hardcover","p":11.36,"s":1,"i":"I/41xL5GaxX8L","r":4.6,"v":1661},{"n":2,"a":"0786865954","t":"How to Become a Rainmaker: The Rules for Getting and Keeping Customers and Clients","u":"Jeffrey J. Fox","c":"book","f":"Hardcover","p":5.77,"s":1,"i":"I/41kHyFJ-pQL","r":4.4,"v":850},{"n":3,"a":"B0HGGC82BG","t":"Apple 2026 Mac mini desktop computer M6 chip | 12‑core CPU and 12‑core GPU, 16GB Unified Memory, 512GB SSD Storage","u":"Apple","c":"electronics","f":"Personal Computers","p":949.0,"s":1,"i":"I/11dTI-4+epL","r":4.6,"v":152},{"n":4,"a":"1668221403","t":"The Nerd Reich: Silicon Valley Fascism and the War on Democracy","u":"Gil Durán","c":"book","f":"Hardcover","p":25.51,"s":1,"i":"I/41mUkIciuIL","r":4.6,"v":483},{"n":5,"a":"0786304553","t":"Socratic Selling: How to Ask the Questions That Get the Sale","u":"Kevin Daley","c":"book","f":"Hardcover","p":14.2,"s":0,"i":"I/51bH1aWWxoL","r":4.6,"v":198},{"n":6,"a":"0977489523","t":"Everyday Millionaires","u":"Chris Hogan, Dave Ramsey","c":"book","f":"Hardcover","p":5.49,"s":1,"i":"I/41OMo4q626S","r":4.6,"v":3880},{"n":7,"a":"0061241717","t":"The Complete TurtleTrader: How 23 Novice Investors Became Overnight Millionaires ― The True Story of the Turtle Traders","u":"Michael W. Covel","c":"book","f":"Paperback","p":10.99,"s":1,"i":"I/416nxNUXLjL","r":4.4,"v":1878},{"n":8,"a":"073521798X","t":"The Man Who Solved the Market: How Jim Simons Launched the Quant Revolution","u":"Gregory Zuckerman","c":"book","f":"Hardcover","p":13.75,"s":1,"i":"I/51sPQr5E92L","r":4.5,"v":5370},{"n":9,"a":"081297381X","t":"The Black Swan: Second Edition: The Impact of the Highly Improbable: With a new section: \"On Robustness and Fragility\"","u":"Nassim Nicholas Taleb","c":"book","f":"Paperback","p":10.67,"s":1,"i":"I/31hy1KE0j9L","r":4.4,"v":8346},{"n":10,"a":"1401967639","t":"The Science of Scaling: Grow Your Business Bigger and Faster Than You Think Possible","u":"Dr. Benjamin Hardy, Blake Erickson","c":"book","f":"Hardcover","p":18.35,"s":1,"i":"I/4138jADLsZL","r":4.6,"v":818},{"n":11,"a":"1982160276","t":"Principles for Dealing with the Changing World Order: Why Nations Succeed and Fail","u":"Ray Dalio","c":"book","f":"Hardcover","p":16.75,"s":1,"i":"I/416GBVPqdAL","r":4.6,"v":9067},{"n":12,"a":"1501124064","t":"How Countries Go Broke: The Big Cycle (Principles)","u":"Ray Dalio","c":"book","f":"Hardcover","p":16.55,"s":1,"i":"I/41z0x2t48gL","r":4.6,"v":1131},{"n":13,"a":"0063497476","t":"The Intelligent Investor Third Edition: The Timeless Guide to Value Investing and Financial Wisdom for a Volatile Market","u":"Benjamin Graham, Jason Zweig","c":"book","f":"Paperback","p":11.85,"s":1,"i":"I/41LL7150m-L","r":4.7,"v":1279},{"n":14,"a":"1535585951","t":"How to Day Trade for a Living: A Beginner’s Guide to Trading Tools and Tactics, Money Management, Discipline and Trading Psychology (Stock Market Trading and Investing)","u":"Andrew Aziz","c":"book","f":"Paperback","p":19.27,"s":1,"i":"I/411eRc6byXL","r":4.6,"v":19804},{"n":15,"a":"1585424331","t":"Think and Grow Rich: The Landmark Bestseller Now Revised and Updated for the 21st Century (Think and Grow Rich Series)","u":"Napoleon Hill","c":"book","f":"Paperback","p":8.24,"s":1,"i":"I/51HqycCxMRL","r":4.8,"v":30874},{"n":16,"a":"1119404509","t":"The Little Book of Common Sense Investing: The Only Way to Guarantee Your Fair Share of Stock Market Returns","u":"John C. Bogle","c":"book","f":"Hardcover","p":14.89,"s":1,"i":"I/51cCQzs8EBL","r":4.7,"v":11716},{"n":17,"a":"1804093637","t":"Market Wizards: The Next Generation: The world's top young traders reveal how they beat the market","u":"Jack D. Schwager, George F. Coyle","c":"book","f":"Hardcover","p":22.07,"s":1,"i":"I/51S0Lfhl2gL","r":4.7,"v":395},{"n":18,"a":"0385483821","t":"Only the Paranoid Survive: How to Exploit the Crisis Points That Challenge Every Company","u":"Andrew S. Grove","c":"book","f":"Paperback","p":10.48,"s":1,"i":"I/41w225G+mjL","r":4.4,"v":1778},{"n":19,"a":"0345538447","t":"Sam Walton: Made in America: My Story","u":"Sam Walton, John Huey","c":"book","f":"Paperback","p":18.64,"s":1,"i":"I/41fM1QC8faL","r":4.5,"v":39},{"n":20,"a":"B08XYCWCYL","t":"PILOT G2 Premium Retractable Black and Blue Ink Gel Pens, .38mm, 8-Pack | Clean lines daily, crisp lines, refillable, ultra fine point gel pens, black gel pens, quick drying, contoured rubber grip","u":"PILOT","c":"stationery","f":"Office Product","p":14.99,"s":1,"i":"I/514Wb76WTOL","r":4.8,"v":12647},{"n":21,"a":"1591842158","t":"The Ultimate Sales Machine: Turbocharge Your Business with Relentless Focus on 12 Key Strategies","u":"Chet Holmes, Jay Conrad Levinson","c":"book","f":"Paperback","p":13.18,"s":1,"i":"I/41aH9-AL7eL","r":4.6,"v":2069},{"n":22,"a":"1963349695","t":"$100m Lost Chapters: Lost Treasures from $100M Offers, $100M Leads, and $100M Money Models","u":"Alex Hormozi","c":"book","f":"Hardcover","p":29.99,"s":1,"i":"I/41CuquB3qEL","r":4.8,"v":83},{"n":23,"a":"1737475782","t":"$100M Money Models: How To Make Money (Acquisition.com $100M Series)","u":"Alex Hormozi","c":"book","f":"Hardcover","p":29.99,"s":1,"i":"I/41skk5VYrvL","r":4.8,"v":1920},{"n":24,"a":"1737475766","t":"$100M Leads: How to Get Strangers To Want To Buy Your Stuff (Acquisition.com $100M Series)","u":"Alex Hormozi","c":"book","f":"Hardcover","p":23.76,"s":1,"i":"I/41lOBs38AtL","r":4.9,"v":7912},{"n":25,"a":"0486424995","t":"Psychology of the Unconscious","u":"C. G. Jung","c":"book","f":"Paperback","p":17.98,"s":1,"i":"I/41rP2YEHv-L","r":4.7,"v":622},{"n":26,"a":"1401960588","t":"Who Not How: The Formula to Achieve Bigger Goals Through Accelerating Teamwork","u":"Dan Sullivan, Dr. Benjamin Hardy","c":"book","f":"Hardcover","p":11.02,"s":1,"i":"I/41nLT7Cx4LL","r":4.7,"v":1539},{"n":27,"a":"048647061X","t":"The Trial (Dover Thrift Editions: Classic Novels)","u":"Franz Kafka, David Wyllie","c":"book","f":"Paperback","p":8.0,"s":1,"i":"I/51wwQrYELFL","r":4.0,"v":858},{"n":28,"a":"1684220904","t":"Modern Man in Search of a Soul","u":"C. G. Jung","c":"book","f":"Paperback","p":8.1,"s":1,"i":"I/51uVUPrZySL","r":4.6,"v":864},{"n":29,"a":"0679723951","t":"Memories, Dreams, Reflections","u":"Carl G. Jung, Aniela Jaffe","c":"book","f":"Paperback","p":9.82,"s":1,"i":"I/41PJiw5kywL","r":4.7,"v":2725},{"n":30,"a":"0593499999","t":"Man and His Symbols","u":"Carl G. Jung","c":"book","f":"Paperback","p":12.59,"s":1,"i":"I/41A7WknQJPL","r":4.6,"v":4698},{"n":31,"a":"0061142662","t":"Tao Te Ching: A New English Version (Perennial Classics)","u":"Lao Tzu, Stephen Mitchell","c":"book","f":"Paperback","p":9.69,"s":1,"i":"I/31kxPAg8JAL","r":4.6,"v":1815},{"n":32,"a":"0679433163","t":"Tao Te Ching (Everyman's Library)","u":"Lao Tzu, D.C. Lau","c":"book","f":"Hardcover","p":13.46,"s":1,"i":"I/21IPejYhT5L","r":4.6,"v":1455},{"n":33,"a":"1668236516","t":"Theo of Golden: A Novel","u":"Allen Levi","c":"book","f":"Paperback","p":12.99,"s":1,"i":"I/31ur7b7xrLL","r":4.7,"v":218747},{"n":34,"a":"B098GV11M8","t":"Dopamine Detox: A Short Guide to Remove Distractions and Get Your Brain to Do Hard Things (Productivity Series)","u":"Thibaut Meurisse","c":"book","f":"Paperback","p":9.99,"s":1,"i":"I/419xBIzuCML","r":4.2,"v":16003},{"n":35,"a":"0140455477","t":"The Nicomachean Ethics (Penguin Classics)","u":"Aristotle, Adam Beresford","c":"book","f":"Paperback","p":11.48,"s":1,"i":"I/519DNcP43jL","r":4.6,"v":306},{"n":36,"a":"0525564454","t":"The Myth of Sisyphus (Vintage International)","u":"Albert Camus","c":"book","f":"Paperback","p":9.19,"s":1,"i":"I/31ad8n3VBlL","r":4.7,"v":3974},{"n":37,"a":"8420652768","t":"La náusea","u":"Jean-Paul Sartre, Aurora Bernárdez","c":"book","f":"Hardcover","p":102.29,"s":0,"i":"I/413tx9RDJiL","r":4.5,"v":2935},{"n":38,"a":"0061575593","t":"Being and Time: A Study of Being, Existence, and the Meaning of Time (Harper Perennial Modern Thought, 20)","u":"Martin Heidegger","c":"book","f":"Paperback","p":15.29,"s":1,"i":"I/41rYThL72DL","r":4.6,"v":854},{"n":39,"a":"067973452X","t":"Notes from Underground (Vintage Classics)","u":"Fyodor Dostoevsky, Richard Pevear","c":"book","f":"Paperback","p":13.95,"s":1,"i":"I/31BJezxJMxL","r":4.8,"v":2300},{"n":40,"a":"0226106713","t":"On the Heights of Despair","u":"E. M. Cioran, Ilinca Zarifopol-Johnston","c":"book","f":"Paperback","p":28.97,"s":1,"i":"I/51nTMIoO-UL","r":4.7,"v":192},{"n":41,"a":"3031204824","t":"Philosophy Inc.: Applying Wisdom to Everyday Management","u":"Santiago Iñiguez","c":"book","f":"Hardcover","p":35.32,"s":1,"i":"I/314ythQO-BL","r":null,"v":null},{"n":42,"a":"B09KDSX24G","t":"Thus Spoke Zarathustra (Illustrated)","u":"Friedrich Nietzsche, Thomas Common","c":"book","f":"Hardcover","p":15.58,"s":1,"i":"I/21O-+n1l5VL","r":4.6,"v":4026},{"n":43,"a":"0679720200","t":"The Stranger (Vintage International)","u":"Albert Camus, Matthew Ward","c":"book","f":"Paperback","p":9.99,"s":1,"i":"I/51gQ9EdLOZL","r":4.5,"v":13151},{"n":44,"a":"B0D4WYZ8NG","t":"Critique of Pure Reason","u":"Immanuel Kant","c":"book","f":"Hardcover","p":14.99,"s":1,"i":"I/41r0KnHNzHL","r":4.5,"v":1366},{"n":45,"a":"0060812451","t":"Tao Te Ching","u":"Laozi, Stephen Mitchell","c":"book","f":"Paperback","p":9.69,"s":1,"i":"I/5188RyvdrqL","r":4.7,"v":1046},{"n":46,"a":"935856167X","t":"The Republic (Deluxe Hardbound Edition)","u":"Plato","c":"book","f":"Hardcover","p":14.99,"s":1,"i":"I/51CoJeMbktL","r":4.6,"v":1093},{"n":47,"a":"1515435113","t":"The Problems of Philosophy: A Classic Introduction to Modern Philosophy","u":"Bertrand Russell","c":"book","f":"Hardcover","p":16.99,"s":1,"i":"I/51kZ7V6oNRL","r":4.4,"v":376},{"n":48,"a":"0744091969","t":"The Philosophy Book (DK Big Ideas)","u":"DK","c":"book","f":"Hardcover","p":17.25,"s":1,"i":"I/51sQDsheG2L","r":4.6,"v":4061},{"n":49,"a":"1250860490","t":"Sophie's World (FSG Classics)","u":"Jostein Gaarder","c":"book","f":"Paperback","p":7.54,"s":1,"i":"I/51Chg4kTpfL","r":4.5,"v":7573},{"n":50,"a":"1984878107","t":"Think Again: The Power of Knowing What You Don't Know","u":"Adam Grant","c":"book","f":"Hardcover","p":8.99,"s":1,"i":"I/4157F9KUmML","r":4.6,"v":18272},{"n":51,"a":"1400069289","t":"The Power of Habit: Why We Do What We Do in Life and Business","u":"Charles Duhigg","c":"book","f":"Hardcover","p":13.5,"s":1,"i":"I/41K-XzBJz2L","r":4.6,"v":40437},{"n":52,"a":"1440543909","t":"Psych 101: Psychology Facts, Basics, Statistics, Tests, and More! (Adams 101 Series)","u":"Paul Kleinman","c":"book","f":"Hardcover","p":10.83,"s":1,"i":"I/51ZeHCDr7CL","r":4.6,"v":2472},{"n":53,"a":"0744098556","t":"The Psychology Book (DK Big Ideas)","u":"DK","c":"book","f":"Hardcover","p":17.25,"s":1,"i":"I/516kQ7XKs-L","r":4.6,"v":4653},{"n":54,"a":"1101908319","t":"The Man Who Mistook His Wife for a Hat: And Other Clinical Tales (Everyman's Library Contemporary Classics Series)","u":"Oliver Sacks, Atul Gawande","c":"book","f":"Hardcover","p":21.48,"s":1,"i":"I/413i1VYKCAL","r":4.4,"v":8610},{"n":55,"a":"B089M61K8G","t":"The COMPLETE BOOK of Product Design, Development, Manufacturing, and Sales","u":"Steven Selikoff","c":"book","f":"Paperback","p":34.99,"s":1,"i":"I/51SXcZpfMVL","r":4.7,"v":243},{"n":56,"a":"0307463745","t":"Rework","u":"Jason Fried, David Heinemeier Hansson","c":"book","f":"Hardcover","p":16.39,"s":1,"i":"I/41ybybFtqIL","r":4.5,"v":12001},{"n":57,"a":"0307887898","t":"The Lean Startup: How Today's Entrepreneurs Use Continuous Innovation to Create Radically Successful Businesses","u":"Eric Ries","c":"book","f":"Hardcover","p":15.27,"s":1,"i":"I/41BPLKaHmTL","r":4.5,"v":18045},{"n":58,"a":"1737475731","t":"$100M Offers: How To Make Offers So Good People Feel Stupid Saying No (Acquisition.com $100M Series)","u":"Alex Hormozi","c":"book","f":"Hardcover","p":29.99,"s":1,"i":"I/41Vnk4D92HL","r":4.9,"v":29851},{"n":59,"a":"1492180742","t":"The Mom Test: How to talk to customers & learn if your business is a good idea when everyone is lying to you","u":"Rob Fitzpatrick","c":"book","f":"Paperback","p":19.99,"s":1,"i":"I/41xrApuwQFL","r":4.7,"v":4491},{"n":60,"a":"1630762504","t":"The Millionaire Next Door: The Surprising Secrets of America's Wealthy","u":"Thomas J. Stanley Ph.D., William D. Danko Ph.D","c":"book","f":"Hardcover","p":17.7,"s":1,"i":"I/41+rbD879SL","r":4.6,"v":15926},{"n":61,"a":"059353977X","t":"Million Dollar Weekend: The Surprisingly Simple Way to Launch a 7-Figure Business in 48 Hours","u":"Noah Kagan, Tahl Raz","c":"book","f":"Hardcover","p":17.45,"s":1,"i":"I/41zcJZSPKbL","r":4.8,"v":4221},{"n":62,"a":"9395741546","t":"The War of Art: Break Through the Blocks and Win Your Inner Creative Battles","u":"Steven Pressfield","c":"book","f":"Hardcover","p":16.2,"s":1,"i":"I/41TELxUaerL","r":4.5,"v":31558},{"n":63,"a":"076117897X","t":"Show Your Work!: 10 Ways to Share Your Creativity and Get Discovered","u":"Austin Kleon","c":"book","f":"Paperback","p":7.28,"s":1,"i":"I/51ZlMJpovaL","r":4.6,"v":11376},{"n":64,"a":"1936891492","t":"Nobody Wants to Read Your Sh*t: And Other Tough-Love Truths to Make You a Better Writer","u":"Steven Pressfield, Shawn Coyne","c":"book","f":"Paperback","p":17.95,"s":1,"i":"I/31bR8LHYrWL","r":4.6,"v":1372},{"n":65,"a":"0593713230","t":"The Magic of Thinking Big: The True Secret of Success","u":"David J. Schwartz","c":"book","f":"Paperback","p":12.92,"s":1,"i":"I/41uc5wcrSrL","r":4.7,"v":19179},{"n":66,"a":"1536993565","t":"Creativity For Sale: How I Made $1,000,000 Wearing T-Shirts And How You Can Turn Your Passion Into Profit, Too","u":"Jason SurfrApp","c":"book","f":"Paperback","p":15.99,"s":1,"i":"I/517M31ILSEL","r":4.5,"v":206},{"n":67,"a":"0307956393","t":"Decisive: How to Make Better Choices in Life and Work","u":"Chip Heath, Dan Heath","c":"book","f":"Hardcover","p":18.03,"s":1,"i":"I/41H6K74+SPL","r":4.5,"v":2457},{"n":68,"a":"0316177911","t":"Six Thinking Hats: An Essential Approach to Business Management","u":"Edward De Bono","c":"book","f":"Hardcover","p":13.89,"s":1,"i":"I/41NGc2c07fL","r":4.6,"v":2042},{"n":69,"a":"0880793589","t":"Creative Whack Pack","u":"Roger Von Oech","c":"card_deck","f":"Cards","p":13.5,"s":1,"i":"I/51T4ZYmpHKL","r":4.6,"v":209},{"n":70,"a":"039957896X","t":"The Million-Dollar, One-Person Business: Make Great Money. Work the Way You Like. Have the Life You Want.","u":"Elaine Pofeldt","c":"book","f":"Hardcover","p":18.77,"s":1,"i":"I/51+vi0W-3cL","r":4.3,"v":738},{"n":71,"a":"B0D8ZXCRBL","t":"Mr. Pen- Aesthetic Highlighters No Bleed, 8 Pack, Assorted Colors | Chisel Tip, Cute Highlighters Assorted Colors for Journaling, Highlighting, Underlining, Fast Dry, Back to School Supplies","u":"Mr. Pen","c":"stationery","f":"Office Product","p":7.99,"s":1,"i":"I/41oyK6aRo4L","r":4.6,"v":24500},{"n":72,"a":"1954596693","t":"The Sound of One Monkey - 33 Zen Stories: Embrace Mindfulness, Quiet the Mind, and Find Peace in Simplicity & Meditation - Includes Reflections for Beginners (Zen Tales)","u":"Kai Tsukimi","c":"book","f":"Hardcover","p":19.99,"s":1,"i":"I/41jZV-I9O-L","r":4.6,"v":119},{"n":73,"a":"1501197274","t":"The Courage to Be Disliked: The Japanese Phenomenon That Shows You How to Change Your Life and Achieve Real Happiness","u":"Ichiro Kishimi, Fumitake Koga","c":"book","f":"Hardcover","p":12.16,"s":1,"i":"I/41kXQC57C3L","r":4.5,"v":28613},{"n":74,"a":"B0DQTG3CBH","t":"Casaottima Tree Bookshelf with LED Lights, 6-Tier Small Bookshelf, Black | Narrow Bookcase for Small Spaces, Steel & Wood Storage Shelf with Cabinet, Home Organizer for Living Room, Bedroom, Office","u":"Casaottima","c":"furniture","f":"","p":52.99,"s":1,"i":"I/41cRsnfPJOL","r":4.5,"v":801},{"n":75,"a":"088730592X","t":"The 22 Immutable Laws of Marketing: Violate Them at Your Own Risk","u":"Al Ries, Jack Trout","c":"book","f":"Hardcover","p":24.05,"s":1,"i":"I/419Lu03fi9L","r":4.5,"v":4048},{"n":76,"a":"0593652886","t":"The Creative Act: A Way of Being","u":"Rick Rubin","c":"book","f":"Hardcover","p":15.01,"s":1,"i":"I/41GCniMAw0L","r":4.7,"v":12175},{"n":77,"a":"B0GPHPNZ14","t":"Vibe: The Secrets of Strong Connections in a Lonely World","u":"Adam Grant","c":"book","f":"Hardcover","p":22.4,"s":1,"i":"I/414SpCcEhpL","r":4.5,"v":223},{"n":78,"a":"B0D47VYQMY","t":"Don't Believe Everything You Think (Expanded Edition): Why Your Thinking Is The Beginning & End Of Suffering (Books By Joseph Nguyen)","u":"Joseph Nguyen","c":"book","f":"Hardcover","p":9.53,"s":1,"i":"I/41rmBYPMsUL","r":4.6,"v":27435},{"n":79,"a":"0756404738","t":"The Wise Man's Fear (Kingkiller Chronicles, Day 2)","u":"Patrick Rothfuss","c":"book","f":"Hardcover","p":19.94,"s":1,"i":"I/41K4sb4vlQL","r":4.7,"v":78199},{"n":80,"a":"075640407X","t":"The Name of the Wind","u":"Patrick Rothfuss","c":"book","f":"Hardcover","p":15.71,"s":1,"i":"I/51mOzK1tVjL","r":4.7,"v":89990},{"n":81,"a":"0593332709","t":"Same as Ever: A Guide to What Never Changes","u":"Morgan Housel","c":"book","f":"Hardcover","p":24.85,"s":1,"i":"I/417ycDMhl5L","r":4.6,"v":6032},{"n":82,"a":"1603580557","t":"Thinking in Systems: International Bestseller","u":"Donella H. Meadows, Diana Wright","c":"book","f":"Paperback","p":14.29,"s":1,"i":"I/41PzYXIWz9L","r":4.6,"v":6596},{"n":83,"a":"034553980X","t":"Red Rising","u":"Pierce Brown","c":"book","f":"Paperback","p":9.97,"s":1,"i":"I/51kD6K4Bx9L","r":4.6,"v":117190},{"n":84,"a":"B00IZP6EVQ","t":"The Art of Thinking Clearly: The International Bestseller That Improves Decision Making and Counters Faulty Reasoning with Research-Backed Good Sense","u":"Rolf Dobelli","c":"book","f":"Kindle Edition","p":11.99,"s":1,"i":"I/41dXZxIsKjL","r":4.4,"v":8388},{"n":85,"a":"0735211736","t":"The Daily Stoic: 366 Meditations on Wisdom, Perseverance, and the Art of Living","u":"Ryan Holiday, Stephen Hanselman","c":"book","f":"Hardcover","p":13.08,"s":0,"i":"I/41SlKv5H2KL","r":4.8,"v":15301},{"n":86,"a":"B0DQJMVM59","t":"The Simple Path to Wealth: Your Road Map to Financial Independence and a Rich, Free Life","u":"J L Collins","c":"book","f":"Hardcover","p":21.0,"s":1,"i":"I/41BoLrSadnL","r":4.7,"v":16792},{"n":87,"a":"0143112783","t":"The 33 Strategies of War (Joost Elffers Books)","u":"Robert Greene","c":"book","f":"Paperback","p":14.99,"s":1,"i":"I/31VLMBx90ZL","r":4.8,"v":5478},{"n":88,"a":"1681379163","t":"Water","u":"Rumi, Haleh Liza Gafori","c":"book","f":"Paperback","p":12.55,"s":1,"i":"I/414Wv+pAndL","r":4.8,"v":62},{"n":89,"a":"125077313X","t":"The Ender Saga #1: Ender's Game, Speaker for the Dead, Xenocide, Children of the Mind, Ender in Exile","u":"Orson Scott Card","c":"book","f":"Mass Market Paperback","p":43.96,"s":1,"i":"I/414hsPbzK8L","r":4.7,"v":2337},{"n":90,"a":"0385491832","t":"Motherless Brooklyn","u":"Jonathan Lethem","c":"book","f":"Hardcover","p":9.8,"s":1,"i":"I/51XfANs4LjL","r":4.1,"v":3387},{"n":91,"a":"0441013597","t":"Dune","u":"Frank Herbert","c":"book","f":"Paperback","p":10.35,"s":1,"i":"I/41qSPS2EDdL","r":4.7,"v":104703},{"n":92,"a":"1101972122","t":"Stories of Your Life and Others","u":"Ted Chiang","c":"book","f":"Paperback","p":9.29,"s":1,"i":"I/41l1Dxsbc1L","r":4.5,"v":16769},{"n":93,"a":"0756413710","t":"The Name of the Wind: 10th Anniversary Deluxe Edition (Kingkiller Chronicle)","u":"Patrick Rothfuss, Dan dos Santos","c":"book","f":"Hardcover","p":24.98,"s":1,"i":"I/41s7nHKNtKL","r":4.8,"v":2089},{"n":94,"a":"0060932147","t":"The Book of Laughter and Forgetting","u":"Milan Kundera","c":"book","f":"Paperback","p":10.48,"s":1,"i":"I/41y1z5JTmoL","r":4.2,"v":831},{"n":95,"a":"0061120057","t":"Little, Big","u":"John Crowley","c":"book","f":"Paperback","p":10.99,"s":1,"i":"I/51yFEXKswmL","r":4.2,"v":1162},{"n":96,"a":"0684156245","t":"Of Wolves and Men by Barry Holstun Lopez (1978) Hardcover","u":"Barry Holstun Lopez","c":"book","f":"Hardcover","p":3.57,"s":0,"i":"I/51nKhdjgTLL","r":4.4,"v":664},{"n":97,"a":"0062574345","t":"The Effective Executive: The Definitive Guide to Getting the Right Things Done ― Peter Drucker's Classic Management and Leadership Book","u":"Peter F. Drucker, Zachary First","c":"book","f":"Hardcover","p":25.04,"s":1,"i":"I/41KrG6FS-GL","r":4.5,"v":3758},{"n":98,"a":"1594204225","t":"How to Change Your Mind: What the New Science of Psychedelics Teaches Us About Consciousness, Dying, Addiction, Depression, and Transcendence","u":"Michael Pollan","c":"book","f":"Hardcover","p":15.61,"s":1,"i":"I/41bhaVIDlNL","r":4.7,"v":11518},{"n":99,"a":"1681375338","t":"Gold (New York Review Books Classics)","u":"Rumi, Haleh Liza Gafori","c":"book","f":"Paperback","p":14.87,"s":1,"i":"I/41jfxVu0+OL","r":4.6,"v":217},{"n":100,"a":"0385249373","t":"Awareness: Conversations with the Masters","u":"Anthony De Mello, J. Francis Stroud","c":"book","f":"Paperback","p":11.03,"s":1,"i":"I/41mfpBKsrgL","r":4.7,"v":5940},{"n":101,"a":"0670785938","t":"The Body Keeps the Score: Brain, Mind, and Body in the Healing of Trauma","u":"Bessel van der Kolk M.D.","c":"book","f":"Hardcover","p":17.29,"s":1,"i":"I/41wuEaweg4L","r":4.8,"v":85766},{"n":102,"a":"1982171456","t":"How to Win Friends and Influence People: Updated For the Next Generation of Leaders (Dale Carnegie Books)","u":"Dale Carnegie","c":"book","f":"Hardcover","p":14.98,"s":1,"i":"I/41Dns9XWfrL","r":4.7,"v":102195},{"n":103,"a":"0807014273","t":"Man's Search for Meaning","u":"Viktor E. Frankl, William J. Winslade","c":"book","f":"Paperback","p":11.57,"s":1,"i":"I/51VAWTV4CBL","r":4.7,"v":101457},{"n":104,"a":"0316451401","t":"Noise: A Flaw in Human Judgment","u":"Daniel Kahneman, Olivier Sibony","c":"book","f":"Hardcover","p":15.16,"s":1,"i":"I/41c72xfF3fS","r":4.4,"v":4863},{"n":105,"a":"0374275637","t":"Thinking, Fast and Slow","u":"Daniel Kahneman","c":"book","f":"Hardcover","p":13.98,"s":1,"i":"I/319zc862DSL","r":4.6,"v":48930},{"n":106,"a":"1982137134","t":"The 7 Habits of Highly Effective People: 30th Anniversary Edition (The Covey Habits Series)","u":"Stephen R. Covey, Jim Collins","c":"book","f":"Hardcover","p":16.89,"s":1,"i":"I/41NJAmQwDYL","r":4.8,"v":17412},{"n":107,"a":"0062407805","t":"Never Split the Difference: Negotiating As If Your Life Depended On It―Unlock Your Persuasion Potential in Professional and Personal Life","u":"Chris Voss, Tahl Raz","c":"book","f":"Hardcover","p":16.51,"s":1,"i":"I/51kpJjPj0zL","r":4.7,"v":52139},{"n":108,"a":"0140280197","t":"The 48 Laws of Power","u":"Robert Greene","c":"book","f":"Paperback","p":13.0,"s":1,"i":"I/31nBZyucGTL","r":4.7,"v":90861},{"n":109,"a":"1401971369","t":"The Let Them Theory: A Life-Changing Tool That Millions of People Can't Stop Talking About","u":"Mel Robbins, Sawyer Robbins","c":"book","f":"Hardcover","p":17.05,"s":1,"i":"I/51UmNg33hCL","r":4.6,"v":50214},{"n":110,"a":"1668032147","t":"Protocols: An Operating Manual for the Human Body","u":"Andrew D. Huberman Ph.D.","c":"book","f":"Hardcover","p":21.0,"s":1,"i":"I/41fA3dHqYNL","r":4.6,"v":984},{"n":111,"a":"1400356822","t":"Contend: Standing Boldly for Biblical Truth While Winning the War Within","u":"Philip Anthony Mitchell, Matt Chandler","c":"book","f":"Hardcover","p":20.98,"s":1,"i":"I/41vLZ91yrtL","r":4.9,"v":1662},{"n":112,"a":"0307465357","t":"The 4-Hour Workweek: Escape 9-5, Live Anywhere, and Join the New Rich","u":"Timothy Ferriss","c":"book","f":"Hardcover","p":15.95,"s":1,"i":"I/41c1XtU2zKL","r":4.5,"v":29707},{"n":113,"a":"0735211299","t":"Atomic Habits: An Easy & Proven Way to Build Good Habits & Break Bad Ones","u":"James Clear","c":"book","f":"Hardcover","p":18.22,"s":1,"i":"I/417nMGle9rL","r":4.8,"v":150664}];
+const CATS = [
+  ['all', 'All'], ['book', 'Books'], ['stationery', 'Stationery'],
+  ['electronics', 'Electronics'], ['furniture', 'Furniture'], ['card_deck', 'Cards']
+];
+let cat = 'all', q = '', sort = 'list';
+
+const chips = document.getElementById('chips');
+CATS.forEach(([id, label]) => {
+  const n = id === 'all' ? ITEMS.length : ITEMS.filter(i => i.c === id).length;
+  if (!n) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.dataset.cat = id;
+  b.setAttribute('aria-pressed', id === 'all');
+  b.textContent = label + ' ' + n;
+  b.addEventListener('click', () => {
+    cat = id;
+    [...chips.children].forEach(c => c.setAttribute('aria-pressed', c.dataset.cat === id));
+    render();
+  });
+  chips.appendChild(b);
+});
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const img = asin => 'covers/' + asin + '.jpg';
+
+function current() {
+  const needle = q.trim().toLowerCase();
+  let out = ITEMS.filter(i =>
+    (cat === 'all' || i.c === cat) &&
+    (!needle || (i.t + ' ' + i.u).toLowerCase().includes(needle)));
+  const num = v => (v === null || v === undefined ? -1 : v);
+  if (sort === 'asc') out = [...out].sort((a, b) => num(a.p) - num(b.p));
+  else if (sort === 'desc') out = [...out].sort((a, b) => num(b.p) - num(a.p));
+  else if (sort === 'rating') out = [...out].sort((a, b) => num(b.r) - num(a.r) || num(b.v) - num(a.v));
+  else if (sort === 'title') out = [...out].sort((a, b) => a.t.localeCompare(b.t));
+  return out;
+}
+
+function render() {
+  const rows = current();
+  const grid = document.getElementById('grid');
+  document.getElementById('empty').hidden = rows.length > 0;
+  const sum = rows.reduce((t, i) => t + (i.p || 0), 0);
+  document.getElementById('count').textContent =
+    rows.length + ' shown \u00b7 $' + sum.toFixed(2);
+  grid.innerHTML = rows.map(i => {
+    const url = 'https://www.amazon.com/dp/' + i.a;
+    const price = i.p === null ? '&mdash;'
+      : (i.s ? '' : '<span class="from">from </span>') + '$' + i.p.toFixed(2);
+    const stars = i.r ? i.r.toFixed(1) + '\u2605' + (i.v ? ' (' + i.v.toLocaleString() + ')' : '') : '';
+    return '<article class="card">' +
+      '<a class="cover" href="' + url + '" target="_blank" rel="noopener" aria-label="' + esc(i.t) + ' on Amazon">' +
+        '<img src="' + img(i.a) + '" alt="Cover of ' + esc(i.t) + '" loading="lazy" decoding="async">' +
+        '<span class="idx">' + i.n + '</span>' +
+      '</a>' +
+      '<h2 class="t"><a href="' + url + '" target="_blank" rel="noopener">' + esc(i.t) + '</a></h2>' +
+      '<p class="by">' + esc(i.u || '\u2014') + (i.f ? ' \u00b7 ' + esc(i.f) : '') + '</p>' +
+      '<div class="row"><span class="price">' + price + '</span>' +
+        (i.c === 'book' ? '<span class="meta">' + stars + '</span>'
+                        : '<span class="tag">' + esc(i.c.replace('_', ' ')) + '</span>') +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+document.getElementById('q').addEventListener('input', e => { q = e.target.value; render(); });
+document.getElementById('sort').addEventListener('change', e => { sort = e.target.value; render(); });
+document.getElementById('copy').addEventListener('click', async e => {
+  const text = current().map(i => i.t + ' \u2014 https://www.amazon.com/dp/' + i.a).join('\n');
+  const btn = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'Copied';
+  } catch (err) {
+    btn.textContent = 'Press Cmd/Ctrl+C';
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    setTimeout(() => ta.remove(), 8000);
+  }
+  setTimeout(() => { btn.textContent = 'Copy links'; }, 2600);
+});
+
+render();
+</script>

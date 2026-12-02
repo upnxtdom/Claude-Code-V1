@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/amazon_wishlist.schema.json",
+  "title": "Amazon Wishlist Export",
+  "type": "object",
+  "required": ["schema_version", "source", "captured_date", "item_count", "currency", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "source": {
+      "type": "object",
+      "required": ["platform", "domain", "list_id", "list_url"],
+      "additionalProperties": false,
+      "properties": {
+        "platform": { "type": "string", "const": "Amazon" },
+        "domain": { "type": "string", "const": "amazon.com" },
+        "list_id": { "type": "string" },
+        "list_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "captured_date": { "type": "string", "format": "date" },
+    "item_count": { "type": "integer", "minimum": 0 },
+    "currency": { "type": "string", "const": "USD" },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["row_id", "asin", "title", "authors", "item_category", "item_format",
+                   "is_book", "store", "store_domain", "currency", "price", "price_status",
+                   "product_url", "image_url", "image_url_large", "image_url_thumb",
+                   "rating", "review_count", "source_list_url", "captured_date"],
+      "properties": {
+        "row_id": { "type": "integer", "minimum": 1 },
+        "asin": { "type": "string", "pattern": "^[A-Z0-9]{10}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "authors": { "type": "string" },
+        "item_category": { "enum": ["book", "stationery", "electronics", "furniture", "card_deck"] },
+        "item_format": { "type": "string" },
+        "is_book": { "type": "boolean" },
+        "store": { "type": "string", "const": "Amazon" },
+        "store_domain": { "type": "string", "const": "amazon.com" },
+        "currency": { "type": "string", "const": "USD" },
+        "price": { "type": ["number", "null"], "minimum": 0 },
+        "price_status": { "enum": ["buybox", "no_buybox_lowest_available", "unavailable"] },
+        "product_url": { "type": "string", "format": "uri", "pattern": "^https://www\\.amazon\\.com/dp/[A-Z0-9]{10}$" },
+        "image_url": { "type": "string", "format": "uri" },
+        "image_url_large": { "type": "string", "format": "uri" },
+        "image_url_thumb": { "type": "string", "format": "uri" },
+        "rating": { "type": ["number", "null"], "minimum": 0, "maximum": 5 },
+        "review_count": { "type": ["integer", "null"], "minimum": 0 },
+        "source_list_url": { "type": "string", "format": "uri" },
+        "captured_date": { "type": "string", "format": "date" }
+      }
+    }
+  }
+}
