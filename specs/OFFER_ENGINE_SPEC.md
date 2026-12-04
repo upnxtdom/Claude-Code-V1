@@ -1,21 +1,25 @@
 # Offer Engine — Build Spec
-**Offerdeck, folded into SovereignEdge as a first-class feature**
+**Offerdeck, folded into Sovereign Workspace as a first-class feature**
 
 | | |
 |---|---|
-| Target repo | `upnxtdom/SovereignEdgeLocal` (private) |
-| Mac path | `/Users/daddydom/Projects/se-app` |
+| **Target** | `/Users/daddydom/Projects/sovereign-workspace` (local, not on GitHub) |
+| Reference repo | `upnxtdom/SovereignEdgeLocal` — read for the patterns this spec generalizes |
 | Base SHA read for this spec | `5f0b2a8407822a9bee8cf32d59e4c0652dc92f47` |
-| Stack (locked by `PRODUCT.md`) | Vite 8 · React 18 · TS · react-router v7 · Supabase · Vercel · shadcn/Radix · Tailwind 3.4 · TanStack Query · Vitest · Playwright |
-| Design system | **Ledger** (`DESIGN.md`, `src/versions/ledger/theme.css`) — warm paper, NOT the dark prototype |
+| Stack | **Unknown — resolve per §0.5 before building.** Reference repo is Vite 8 · React 18 · TS · react-router v7 · Supabase · Vercel · shadcn/Radix · Tailwind 3.4 · TanStack Query · Vitest · Playwright |
+| Design system | **Resolve per §5.3.** Reference repo uses "Ledger" — warm paper, NOT the dark prototype |
 | IA reference | Offerdeck prototype (11 views, 14 MCP tools) — structure only, not color |
-| Spec date | 2026-12-03 |
+| Spec date | 2026-12-03, revised 2026-12-04 (stack-agnostic) |
 
 ---
 
 ## 0. Read before writing a line of code
 
-`AGENTS.md` mandates this order. It is not optional and `CODEX_HANDOVER.md` supersedes conflicts:
+**First: any `AGENTS.md` or `CLAUDE.md` in the host project outranks this document entirely.**
+Read it before anything here, and where it conflicts, it wins.
+
+Then, if the reference repo (`upnxtdom/SovereignEdgeLocal`) is reachable, read its app-state docs
+in this mandated order — `CODEX_HANDOVER.md` supersedes conflicts among them:
 
 1. `docs/app-state/CODEX_HANDOVER.md` ← **start here, wins all conflicts**
 2. `CURRENT_STATE.md` · 3. `RECENT_CHANGELOG.md` · 4. `RELEASE_LEDGER.md`
@@ -29,6 +33,55 @@ Then read, because this spec generalizes them:
 - `supabase/migrations/20261124073826_starter_pack_leads.sql`
 - `supabase/migrations/20261129225557_edge_audit_attribution.sql`
 - `supabase/functions/edge-audit-submit/`
+
+---
+
+## 0.5 Resolve the host project FIRST
+
+This spec was authored against `se-app` (SovereignEdge). The target is
+`/Users/daddydom/Projects/sovereign-workspace`, a consolidation workspace whose stack the author
+could not read. **Do not assume.** Resolve it, write the answers down, then build.
+
+Run this and record the output in `docs/offer-engine/HOST_PROFILE.md`:
+
+```bash
+cat package.json 2>/dev/null | head -60
+ls -a                                   # monorepo? apps/ packages/ turbo.json pnpm-workspace.yaml?
+ls src 2>/dev/null; ls app 2>/dev/null  # Vite/CRA `src/` vs Next `app/`
+cat tsconfig.json 2>/dev/null | head -30
+ls supabase/migrations 2>/dev/null | tail -5
+cat tailwind.config.* 2>/dev/null | head -40
+cat components.json 2>/dev/null         # shadcn present?
+grep -rl "createBrowserRouter\|<Routes>\|react-router" src app 2>/dev/null | head -3
+ls -d **/AGENTS.md **/CLAUDE.md **/DESIGN.md **/PRODUCT.md 2>/dev/null
+git log --oneline -10 2>/dev/null
+```
+
+Then answer these seven, in writing, before any code:
+
+| # | Question | Where it changes this spec |
+|---|---|---|
+| 1 | Router: react-router, Next App Router, TanStack Router, or none? | §5.2 |
+| 2 | Monorepo or single app? If mono, which package owns offers? | §5.1 |
+| 3 | Supabase project — same one as SovereignEdge, or separate? | §3, §4 |
+| 4 | Are the three legacy lead tables reachable from here? | §3.4 — **critical** |
+| 5 | Design tokens: file path and token names? | §5.3 |
+| 6 | Test runner + exact scripts in `package.json`? | §8 |
+| 7 | Any `AGENTS.md` / `CLAUDE.md` in this repo? **Its rules outrank this spec.** | everywhere |
+
+### If Q4 is "no"
+
+If `sovereign-workspace` points at a **different** Supabase project than SovereignEdge, then
+`edge_audit_leads` / `starter_pack_leads` are not here, and §1's thesis changes shape:
+
+- §3.1–3.3 (new tables) and §4 (Edge Function) build **unchanged** — greenfield.
+- §3.4 (backfill views) is **not applicable**. Skip it, say so in the release doc.
+- §2 Phase 1's ship gate becomes "new engine passes its own tests" instead of "legacy rows
+  unchanged."
+- The three existing surfaces stay in SovereignEdge and migrate later, or never. **Do not
+  attempt a cross-project data move.** Flag it and stop.
+
+Say which case you are in, in the first line of your plan.
 
 ---
 
@@ -235,7 +288,11 @@ lifted from `src/features/edge-audit/submit.ts`.
 
 ## 5. Frontend
 
-### 5.1 Feature folder — mirror `edge-audit`'s shape exactly
+### 5.1 Feature folder
+
+If the reference repo's `src/features/edge-audit/` is reachable, mirror its shape. Otherwise use
+this layout adapted to the host's conventions (`src/features/`, `app/_features/`,
+`packages/offers/src/` — whatever the host already does):
 
 ```
 src/features/offers/
@@ -257,8 +314,10 @@ src/features/offers/
     coverage.test.ts matching.test.ts diversify.test.ts
 ```
 
-Every file in the top group has a counterpart in `edge-audit/` today. Port, generalize, delete
-the duplicate — do not leave two scoring implementations alive.
+Every file in the top group has a counterpart in the reference repo's `edge-audit/`. Where that
+code is reachable, port and generalize it, then **delete the duplicate** — never leave two
+scoring implementations alive. Where it is not reachable, write these fresh; keep every file
+pure and separately testable, which is the point of the split.
 
 ### 5.2 Routes
 
@@ -269,43 +328,70 @@ the duplicate — do not leave two scoring implementations alive.
 /audit/v1, /audit/v2     keep EDGE_AUDIT_ARCHIVE_ROUTES gating exactly.    [Phase 1]
 ```
 
-Register in `src/App.tsx` with `lazy()`, matching lines 60–63 / 97–107.
-Gate `/offers` behind a new `VITE_ENABLE_OFFER_ENGINE` flag, default **off** in production
-until Phase 2's gate passes. Follow the `VITE_ENABLE_BACKTEST_BOARD` precedent.
+Register them the way the host already registers routes — resolve per §0.5 Q1. In the reference
+repo that is `lazy()` imports in `src/App.tsx` (see its lines 60–63 and 97–107); under Next App
+Router it is directory-based instead and `/offers` becomes `app/offers/page.tsx`.
 
-### 5.3 Visual — Ledger, not the prototype
+Gate `/offers` behind an env flag — `VITE_ENABLE_OFFER_ENGINE` or the host's equivalent prefix —
+default **off** in production until Phase 2's gate passes. The reference repo's
+`VITE_ENABLE_BACKTEST_BOARD` and `EDGE_AUDIT_ARCHIVE_ROUTES` are the precedent for how it's done
+there.
 
-Build inside `.ui-ledger`. Use only existing tokens:
+If the three public routes (`/audit`, `/starter-pack`, `/founding`) do **not** live in this
+project, drop them from scope and say so — Phase 1 then has no public surface to refactor and
+becomes greenfield engine work only.
 
-| Role | Token | Hex |
-|---|---|---|
-| Page | `--paper` | `#faf8f4` |
-| Card | `--card` | `#ffffff` |
-| Inset / input | `--fog` | `#f1ede5` |
-| Hairline | `--hairline` / `--line` | `#e6e1d8` / `#efe9df` |
-| Text | `--ink` / `--muted-text` | `#1a1714` / `#70665c` |
-| **Action** | `--rust` | `#9c3f1e` |
-| Positive | `--forest` | `#2f6e4f` |
-| Negative | `--loss` | `#a8341f` |
-| Caution | `--brass` | `#9a7d3e` |
-| Display type | Newsreader, serif | |
-| Body | Hanken Grotesk 13/1.65 | |
-| Measured | JetBrains Mono 12/1.5 | |
+### 5.3 Visual — resolve tokens, never hardcode
 
-Discipline carried over from the prototype that still applies:
-- **Rust is reserved for action.** It never encodes data. Data uses brass/forest/loss + a
-  neutral ramp. A rust square in a chart that isn't clickable is a bug.
-- **Every status gets a glyph and a signed number**, never color alone.
-- **A "dead" cell must be visibly dead** — the graveyard is the whole point of the report.
-  On paper that means a distinctly darker neutral than the card, not a near-invisible tint.
-- Sequential ramps must be perceptually monotonic in OKLab lightness. Validate, don't eyeball.
+**Rule: read the host project's token source and use its names.** Do not paste hex values from
+this spec. Resolve in this order and stop at the first hit:
+
+1. A `DESIGN.md` or design-token file in the repo root
+2. `tailwind.config.*` theme extension
+3. A CSS custom-property block (`theme.css`, `globals.css`, `index.css`)
+4. `components.json` + shadcn defaults
+
+Then map the host's tokens onto these **nine semantic roles**. The roles are the contract; the
+values are whatever the host already uses:
+
+| Role | What it must be |
+|---|---|
+| `page` | outermost background |
+| `surface` | card / panel |
+| `inset` | input, active row, well |
+| `line` | 1px edges |
+| `text` / `text-muted` | primary / secondary ink |
+| **`action`** | the one reserved interactive hue |
+| `positive` / `negative` / `caution` | status |
+
+Reference mapping, if the host turns out to be `se-app`'s Ledger system (`.ui-ledger` scope):
+`page=--paper` · `surface=--card` · `inset=--fog` · `line=--hairline` · `text=--ink` ·
+`text-muted=--muted-text` · `action=--rust` · `positive=--forest` · `negative=--loss` ·
+`caution=--brass`. Display Newsreader serif, body Hanken Grotesk 13/1.65, measured JetBrains
+Mono 12/1.5.
+
+If the host has **no** design system, and only then, use the prototype's dark Ridgelight tokens
+(validated: all inks AAA, action 11.36:1 on page, ramp OKLab-monotonic). Say in your plan which
+case you hit.
+
+#### Discipline that holds regardless of palette
+
+- **`action` is reserved for action.** It never encodes data. Data uses the status hues plus a
+  neutral ramp. An `action`-colored mark in a chart that isn't clickable is a bug.
+- **Every status gets a glyph and a signed number.** Never color alone.
+- **A "dead" cell must be visibly dead.** The graveyard is the report's whole point — it needs
+  real contrast against `surface`, not a near-invisible tint. The prototype shipped this bug
+  twice (`#191922` on `#121214`).
+- **Sequential ramps monotonic in OKLab lightness.** Validate with a script; do not eyeball.
+- **`.top` is a landmine** as a CSS class. In the prototype a row modifier `.opp.top` collided
+  with a global header rule and every first row rendered as a toolbar. Namespace row modifiers.
 
 ### 5.4 Nav
 
-Add under **Tools**, beside Backtest Book. Do not disturb the nine primary items
-(Overview, Pre-Session, Discipline, Trade Log, Journal, Analytics, Reports, Payout, Settings) —
-`AUDIT_REGISTER` history shows nav churn has bitten before. Respect the 200px → 64px
-collapse and reduced-motion support in `AppSidebar.tsx`.
+Add it to a secondary group (the reference repo uses **Tools**, beside Backtest Book). **Do not
+reorder or disturb existing primary nav** — the reference repo's `AUDIT_REGISTER` shows nav churn
+has caused regressions before. Respect whatever collapse behavior and reduced-motion support the
+host's sidebar already implements.
 
 ---
 
@@ -376,45 +462,48 @@ empty array for a failure.
 
 ---
 
-## 8. Verification — the repo's own baseline, non-negotiable
+## 8. Verification — resolve the commands, keep the rigor
 
-```bash
-npm run typecheck     # tsc --noEmit -p tsconfig.app.json
-                      # a bare `tsc --noEmit` is NOT proof — AGENTS.md is explicit
-npm run build
-npm test              # frontend (~199 tests at base)
-npm run test:edge     # Edge functions (~123 tests at base)
-npm run lint          # 0 errors; 28–29 pre-existing warnings are expected
-```
+**Read `package.json` scripts and run what exists.** Do not run commands from this spec blind.
 
-Plus, specific to this change:
+| Gate | Resolve from | If `se-app`-shaped |
+|---|---|---|
+| Types | `scripts.typecheck` | `tsc --noEmit -p tsconfig.app.json` — a bare `tsc --noEmit` is **not** proof |
+| Build | `scripts.build` | `npm run build` |
+| Unit | `scripts.test` | `npm test` |
+| Edge | `scripts.test:edge` | `npm run test:edge` |
+| Lint | `scripts.lint` | 0 errors; pre-existing warnings are expected, record the count |
 
-1. **Row fingerprints.** Sorted whole-row hashes of `edge_audit_leads`, `starter_pack_leads`
-   and the waitlist tables, before and after. Must match. This is the house pattern — the
-   Ledger and Accounts releases both did it for all 218 trades.
-2. **Founding count** query result recorded before and after. Must be identical.
-3. **Rate-limit assertions** against a disposable Supabase project, never production. The
-   Accounts release used `ptbtiwulqvkkbtxdynne` as the disposable; create a fresh one.
-4. **RLS proof:** `anon` and `authenticated` roles get zero rows and zero inserts on all six
-   new tables. Assert it, don't assume it.
-5. **Playwright** at 390px and 1024px: zero horizontal overflow, zero app-origin console
-   errors. And touch-specific — a visual pass does **not** catch a scrim stealing taps.
-   The prototype shipped exactly that bug: `.app{position:relative;z-index:1}` created a
-   stacking context, so the off-canvas rail's `z-index:50` was trapped inside it while the
-   sibling scrim at `49` sat above the whole subtree. Every menu tap hit the scrim.
-   **Drive real touch affordances in tests, not `page.evaluate`.**
+If a gate has no script, say so explicitly in the release doc. **Do not invent one, and do not
+report a gate as passing that you did not run.**
 
-### Hard don'ts, from the repo's own rules
+### Change-specific gates — these are not optional
 
-- `npm audit --omit=dev` currently fails with six high build-tool advisories.
-  **Do not call it clean. Do not run `npm audit fix`.**
-- **Never `git add -A` or `git add .`.** Stage specific files.
+1. **Row fingerprints.** If any legacy lead table is reachable (§0.5 Q4), take sorted whole-row
+   hashes before and after. They must match. Record both hashes.
+2. **Lead counts** recorded before and after, per table. Identical. If a founding/signup count
+   query exists, run it both times and record both numbers.
+3. **RLS proof.** Assert `anon` and `authenticated` get zero rows and zero inserts on all six
+   new tables. Assert it; do not assume it from the migration text.
+4. **Rate limits** tested against a **disposable** Supabase project, never production. Delete it
+   after.
+5. **Responsive + touch.** 390px and 1024px: zero horizontal overflow, zero app-origin console
+   errors. Drive **real touch affordances**, not `page.evaluate`. A visual pass does not catch a
+   scrim stealing taps — the prototype shipped exactly that: `position:relative; z-index:1` on
+   the app wrapper created a stacking context, trapping an off-canvas rail's `z-index:50` inside
+   it while a sibling scrim at `49` sat above the entire subtree. Every menu tap hit the scrim.
+   Screenshots passed it. Only a real tap found it.
+
+### Hard don'ts
+
+- **Never `git add -A` or `git add .`.** Stage specific files. (`se-app`'s `AGENTS.md` mandates
+  this; apply it here regardless.)
 - **Never skip hooks** unless Sir Caldwell explicitly asks.
-- Don't reintroduce focus refetches or automatic paid brief requests on Overview mount.
-- Don't re-report already-closed `AUDIT_REGISTER` issues as new findings.
-- Never commit `.env`.
-
----
+- **Never commit `.env`**, `.env.local`, `credentials.json`, `*.pem`. In a consolidation
+  workspace holding several former projects, assume stray keys exist until you have checked.
+- If `npm audit` fails on pre-existing build-tool advisories, **do not call it clean and do not
+  run `npm audit fix`** inside a lead-data refactor. Wrong blast radius.
+- Don't widen scope to pricing, entitlements, trials, or anything multi-tenant. That is Phase 4.
 
 ## 9. Documentation — same session as the code
 
