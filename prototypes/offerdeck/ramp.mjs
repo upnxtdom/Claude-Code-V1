@@ -1,0 +1,23 @@
+const hex=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);};
+const lin=c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+const lum=h=>{const[r,g,b]=hex(h).map(lin);return 0.2126*r+0.7152*g+0.0722*b;};
+const contrast=(a,b)=>{const L1=lum(a),L2=lum(b);const[hi,lo]=L1>L2?[L1,L2]:[L2,L1];return (hi+0.05)/(lo+0.05);};
+const okL=h=>{const[r,g,b]=hex(h).map(lin);
+ const l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b);
+ const m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b);
+ const s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
+ return 0.2104542553*l+0.7936177850*m-0.0040720468*s;};
+const SURF='#1c1917';
+const ramp=['#242734','#2B3348','#334064','#3C4F82','#4961A1','#5A77BF','#7C97DE'];
+let prev=-1,ok=true;
+console.log('step  hex       okL     contrast');
+ramp.forEach((h,i)=>{const L=okL(h),c=contrast(h,SURF);
+ if(L<=prev)ok=false; prev=L;
+ console.log(String((i+1)*100).padEnd(5),h.padEnd(9),L.toFixed(3).padEnd(7),c.toFixed(2));});
+console.log('monotonic lightness:',ok?'PASS':'FAIL');
+console.log('lowest step >=2:1 (ordinal gate):',contrast(ramp[0],SURF)>=2?'PASS':'FAIL '+contrast(ramp[0],SURF).toFixed(2));
+console.log('step 300 >=2:1 (ordinal start):',contrast(ramp[2],SURF)>=2?'PASS':'FAIL');
+console.log('\ntext inks on surface:');
+[['#F5F1EC','ink-hi'],['#B5ACA2','ink-mid'],['#8A8077','ink-low']].forEach(([h,n])=>
+ console.log(n.padEnd(9),h,contrast(h,SURF).toFixed(2)));
+console.log('\naccent ink on amber:', contrast('#1A1208','#E8A13A').toFixed(2));

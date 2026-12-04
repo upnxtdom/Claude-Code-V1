@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offerdeck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   OFFERDECK — Ridgelight/Citrine design system
+   Neutral stack + violet data ramp: @augustasdesign "Ridgelight"
+   Action accent: "Citrine" from the same author's palette set
+   Rule: Citrine is the ONLY action hue and never encodes data.
+         Violet ramp ONLY encodes data and is never clickable chrome.
+   ============================================================ */
+:root{
+  color-scheme: dark;
+
+  /* --- neutral stack (Ridgelight) --- */
+  --void:#08080A;        /* the page behind everything        20.0 AAA */
+  --surface:#121214;     /* panels and cards                  18.7 AAA */
+  --raised:#19191C;      /* inputs and active rows            17.5 AAA */
+  --raised-2:#1F1F23;    /* hover on raised                            */
+  --line:#1D1D20;        /* every 1px edge                            */
+  --line-hi:#2A2A2F;     /* emphasised edge                           */
+
+  /* --- ink --- */
+  --ink:#F2F2F3;         /* headlines and figures      17.89 on void  */
+  --sub:#A1A1A6;         /* labels and axis ticks       7.78 on void  */
+  --faint:#6E6E75;       /* disabled / ghost                          */
+
+  /* --- data ramp (violet, sequential, OKLab-monotonic) --- */
+  --seq-0:#1D1D20;  --seq-1:#241F3A; --seq-2:#2E2458; --seq-3:#3C2E86;
+  --seq-4:#4E3BB4;  --seq-5:#6149DE; --seq-6:#8068E8; --seq-7:#A08CFF;
+  --seq-8:#C9BEFF;  --glow:#EEE9FF;
+  --violet:#A08CFF;      /* the live ridge              7.33 on void  */
+  --deep:#6149DE;        /* filled bars                 3.35 large    */
+  --lilac:#C9BEFF;       /* focus rings                11.71 on void  */
+
+  /* --- action (Citrine) --- */
+  --act:#F6B93B;         /* 11.36 on void — buttons, links, CTA only  */
+  --act-hi:#FFD37A;
+  --act-dim:#3A2A0C;
+  --act-ink:#08080A;     /* 11.36 on citrine                          */
+
+  /* --- status (always paired with a glyph, never colour alone) --- */
+  --good:#3FB27F;
+  --warn:#E0A33C;
+  --bad:#E0585C;
+
+  --r:10px; --r-sm:7px; --r-lg:14px;
+  --f:"Geist",ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;
+  --m:"Geist Mono",ui-monospace,"SF Mono",monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--void); color:var(--ink);
+  font-family:var(--f); font-weight:400; font-size:13.5px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  font-variant-numeric:tabular-nums; overflow:hidden;
+}
+/* faint vertical lift so the void isn't dead flat */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(1100px 620px at 68% -12%, rgba(97,73,222,.13), transparent 62%),
+    radial-gradient(760px 420px at 4% 102%, rgba(160,140,255,.055), transparent 60%);
+}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:none}
+button{cursor:pointer}
+::selection{background:rgba(160,140,255,.3)}
+:focus-visible{outline:2px solid var(--lilac); outline-offset:2px; border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* scrollbars */
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:#242429;border-radius:6px;border:2px solid var(--void)}
+*::-webkit-scrollbar-thumb:hover{background:#32323a}
+
+/* ---------- shell ---------- */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:216px 1fr;height:100vh;height:100dvh}
+
+.rail{
+  border-right:1px solid var(--line); background:rgba(8,8,10,.72);
+  display:flex;flex-direction:column;min-height:0;
+}
+.brand{display:flex;align-items:center;gap:9px;padding:15px 15px 13px;border-bottom:1px solid var(--line)}
+.mark{
+  width:23px;height:23px;border-radius:6px;flex:none;position:relative;
+  background:linear-gradient(145deg,var(--violet),var(--deep));
+  box-shadow:0 0 0 1px rgba(160,140,255,.28), 0 0 18px -4px rgba(97,73,222,.85);
+}
+.mark::after{
+  content:"";position:absolute;inset:6px 6px auto 6px;height:2px;border-radius:2px;
+  background:var(--glow);opacity:.95;
+  box-shadow:0 4px 0 -0.5px rgba(238,233,255,.5), 0 8px 0 -1px rgba(238,233,255,.22);
+}
+.brand b{font-size:14px;font-weight:600;letter-spacing:-.016em}
+.brand .env{
+  margin-left:auto;font:500 9px/1 var(--m);letter-spacing:.09em;color:var(--sub);
+  border:1px solid var(--line-hi);border-radius:4px;padding:3.5px 5px;
+}
+
+.jump{margin:11px 11px 4px;position:relative}
+.jump input{
+  width:100%;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:7px 9px 7px 27px;font-size:12.5px;color:var(--ink);
+}
+.jump input::placeholder{color:var(--faint)}
+.jump svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.jump kbd{
+  position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  font:500 9.5px/1 var(--m);color:var(--faint);border:1px solid var(--line-hi);
+  border-radius:3px;padding:3px 4px;
+}
+
+.nav{flex:1;overflow-y:auto;padding:6px 8px 10px;min-height:0}
+.nav h6{
+  font:500 9.5px/1 var(--m);letter-spacing:.13em;text-transform:uppercase;
+  color:var(--faint);padding:14px 7px 7px;
+}
+.nav a{
+  display:flex;align-items:center;gap:9px;padding:6.5px 8px;border-radius:var(--r-sm);
+  color:var(--sub);text-decoration:none;font-size:12.8px;letter-spacing:-.005em;
+  position:relative;transition:background .11s,color .11s;
+}
+.nav a:hover{background:var(--raised);color:var(--ink)}
+.nav a.on{background:var(--raised);color:var(--ink);font-weight:500}
+.nav a.on::before{
+  content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:2px;height:15px;border-radius:0 2px 2px 0;background:var(--violet);
+  box-shadow:0 0 9px rgba(160,140,255,.75);
+}
+.nav a i{width:15px;display:grid;place-items:center;flex:none;opacity:.85}
+.nav a .n{
+  margin-left:auto;font:500 10.5px/1 var(--m);color:var(--faint);
+}
+.nav a.on .n{color:var(--sub)}
+.nav a .n.hot{color:var(--act)}
+
+.clusters{padding:0 8px 12px}
+.clusters .row{
+  display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:12px;color:var(--sub);
+  border-radius:var(--r-sm);cursor:pointer;
+}
+.clusters .row:hover{background:var(--raised);color:var(--ink)}
+.clusters .row .n{margin-left:auto;font:500 10.5px/1 var(--m);color:var(--faint)}
+.dot{width:5px;height:5px;border-radius:50%;flex:none}
+
+.railfoot{border-top:1px solid var(--line);padding:11px 13px}
+.railfoot .lbl{font:500 9.5px/1 var(--m);letter-spacing:.11em;color:var(--faint);text-transform:uppercase}
+.railfoot .big{font-size:16px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.railfoot .big em{font-style:normal;font-size:10.5px;color:var(--sub);font-weight:400;margin-left:4px}
+.meter{height:3px;border-radius:3px;background:var(--seq-0);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--deep),var(--violet))}
+
+/* ---------- main ---------- */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;z-index:0}
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:0 18px;height:49px;flex:none;
+  border-bottom:1px solid var(--line);background:rgba(8,8,10,.6);backdrop-filter:blur(8px);
+}
+.crumb{display:flex;align-items:center;gap:7px;font-size:12.8px;color:var(--sub)}
+.crumb b{color:var(--ink);font-weight:500}
+.crumb span{color:var(--faint)}
+.chip-live{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--sub);
+  border:1px solid var(--line-hi);border-radius:20px;padding:2.5px 8px 2.5px 6px;
+}
+.chip-live .dot{background:var(--good);box-shadow:0 0 7px var(--good);animation:bp 2.4s ease-in-out infinite}
+@keyframes bp{0%,100%{opacity:1}50%{opacity:.35}}
+.stamp{font:400 11px/1 var(--m);color:var(--faint)}
+.spacer{flex:1}
+
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;background:var(--surface)}
+.seg button{padding:5px 10px;font-size:11.5px;color:var(--sub);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button:hover{color:var(--ink);background:var(--raised)}
+.seg button.on{background:var(--raised);color:var(--ink);font-weight:500}
+
+.iconbtn{
+  width:29px;height:29px;display:grid;place-items:center;border-radius:var(--r-sm);
+  border:1px solid var(--line);color:var(--sub);background:var(--surface);position:relative;
+}
+.iconbtn:hover{color:var(--ink);background:var(--raised)}
+.iconbtn .pip{
+  position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;
+  background:var(--act);box-shadow:0 0 0 2px var(--surface);
+}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6.5px 12px;border-radius:var(--r-sm);
+  font-size:12.3px;font-weight:500;letter-spacing:-.005em;
+  background:var(--act);color:var(--act-ink);
+  box-shadow:0 0 0 1px rgba(246,185,59,.3), 0 6px 20px -8px rgba(246,185,59,.5);
+  transition:background .12s,transform .08s;
+}
+.btn:hover{background:var(--act-hi)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line-hi);box-shadow:none;
+}
+.btn.ghost:hover{background:var(--raised);border-color:#35353c}
+.btn.sm{padding:4.5px 9px;font-size:11.5px}
+
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;padding:18px 18px 56px;scroll-padding-bottom:150px}
+.scroll.tray-open{padding-bottom:158px}
+.view{display:none;animation:fade .2s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ---------- primitives ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.panel>header{
+  display:flex;align-items:center;gap:9px;padding:10px 13px;border-bottom:1px solid var(--line);
+}
+.panel>header h3{font-size:12.8px;font-weight:500;letter-spacing:-.008em}
+.panel>header .sub{font-size:11.5px;color:var(--faint)}
+.panel>header .spacer{flex:1}
+.pad{padding:13px}
+
+.lbl{font:500 9.5px/1 var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.fig{font-size:27px;font-weight:600;letter-spacing:-.032em;line-height:1.08;margin-top:9px}
+.fig.sm{font-size:21px}
+.fig em{font-style:normal;font-size:12.5px;color:var(--sub);font-weight:400;letter-spacing:0}
+.delta{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11.3px;color:var(--sub)}
+.delta{flex-wrap:wrap}
+.delta b{font-weight:500;font-family:var(--m);font-size:11px;white-space:nowrap}
+.delta .up{color:var(--good)} .delta .dn{color:var(--bad)}
+
+.grid{display:grid;gap:11px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1180px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+
+/* mini bar glyph that sits beside a figure (Ridgelight signature) */
+.glyph{display:inline-flex;align-items:flex-end;gap:1.5px;height:13px;margin-left:auto}
+.glyph i{width:2px;border-radius:1px;background:var(--seq-3);display:block}
+.glyph i.hi{background:var(--violet)}
+
+.tag{
+  display:inline-flex;align-items:center;gap:5px;padding:2.5px 7px;border-radius:5px;
+  font-size:10.8px;font-weight:500;border:1px solid var(--line-hi);color:var(--sub);
+  background:var(--raised);white-space:nowrap;
+}
+.tag.live .dot{background:var(--good);box-shadow:0 0 6px var(--good)}
+.tag.built .dot{background:var(--violet)}
+.tag.idea .dot{background:var(--faint)}
+.tag.act{border-color:rgba(246,185,59,.35);color:var(--act);background:var(--act-dim)}
+.tag.vi{border-color:rgba(160,140,255,.3);color:var(--violet);background:rgba(97,73,222,.13)}
+.tag.gd{border-color:rgba(63,178,127,.3);color:var(--good);background:rgba(63,178,127,.1)}
+.tag.bd{border-color:rgba(224,88,92,.3);color:var(--bad);background:rgba(224,88,92,.1)}
+.mono{font-family:var(--m);font-size:11.5px}
+
+table{width:100%;border-collapse:collapse}
+th{
+  text-align:left;font:500 9.5px/1 var(--m);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--faint);padding:8px 13px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+th.r,td.r{text-align:right}
+td{padding:9px 13px;border-bottom:1px solid var(--line);font-size:12.6px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:var(--raised)}
+tbody tr.sel{background:var(--raised)}
+.t-main{font-weight:500;letter-spacing:-.006em}
+.t-sub{font-size:11.2px;color:var(--faint);margin-top:2px}
+.num{font-family:var(--m);font-size:12px}
+
+.empty{padding:34px 18px;text-align:center;color:var(--faint);font-size:12.5px}
+
+/* ============ WAFFLE / DOT-MATRIX (coverage) ============ */
+.waffle{display:grid;grid-template-columns:repeat(var(--cols,24),1fr);gap:2.5px}
+.waffle i{
+  aspect-ratio:1;border-radius:2px;background:var(--seq-0);display:block;
+  transition:transform .12s, background .12s;cursor:pointer;
+}
+.waffle i.cov{background:var(--violet)}
+.waffle i.part{background:var(--seq-4)}
+.waffle i.dead{background:#232430}
+.waffle i.pick{background:var(--act);box-shadow:0 0 0 1px rgba(246,185,59,.5)}
+.waffle i:hover{transform:scale(1.5);z-index:2;position:relative}
+.wkey{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.3px;color:var(--sub)}
+.wkey span{display:inline-flex;align-items:center;gap:6px}
+.wkey b{width:8px;height:8px;border-radius:2px;display:block}
+
+/* ============ DOTTED BAR CHART (Ridgelight signature) ============ */
+.dbars{display:flex;align-items:flex-end;gap:7px;height:126px;padding-top:6px}
+.dbar{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%;justify-content:flex-start;
+  position:relative;cursor:pointer;min-width:0}
+.dbar u{display:block;height:4px;border-radius:1px;background:var(--seq-0);transition:background .1s}
+.dbar u.f{background:var(--deep)}
+.dbar u.t{background:var(--violet)}
+.dbar:hover u{background:var(--seq-4)}
+.dbar:hover u.f{background:var(--violet)}
+.dbar:hover u.t{background:var(--glow)}
+.dbar b{
+  position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);
+  font:400 9.5px/1 var(--m);color:var(--faint);white-space:nowrap;
+}
+.axis{display:flex;justify-content:space-between;font:400 10px/1 var(--m);color:var(--faint);
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+
+/* ============ RADIAL PROGRESS (onboarding, from Halden ref) ============ */
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .ctr b{font-size:28px;font-weight:600;letter-spacing:-.03em;display:block;line-height:1}
+.ring .ctr b i{font-style:normal;font-size:15px;color:var(--sub)}
+.ring .ctr span{font-size:10.5px;color:var(--faint);display:block;margin-top:4px}
+
+.steps{display:grid;gap:9px;flex:1;min-width:0}
+.step{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:var(--raised);font-size:12.4px;
+}
+.step.done{border-color:rgba(63,178,127,.28)}
+.step.now{border-color:rgba(246,185,59,.4);background:var(--act-dim)}
+.step .idx{
+  width:19px;height:19px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font:500 10px/1 var(--m);border:1px solid var(--line-hi);color:var(--sub);
+}
+.step.done .idx{background:var(--good);border-color:var(--good);color:var(--void)}
+.step.now .idx{background:var(--act);border-color:var(--act);color:var(--act-ink)}
+.step .t-sub{margin-top:1px}
+.step .spacer{flex:1}
+
+/* ============ OPPORTUNITY ROW (the new default view) ============ */
+.opp{
+  display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;
+  padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .1s;
+}
+.opp:last-child{border-bottom:none}
+.opp:hover{background:var(--raised)}
+.opp .rank{
+  font:500 11px/1 var(--m);color:var(--faint);text-align:center;
+}
+.opp.lead .rank{color:var(--act)}
+.pair{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap}
+.pair .a,.pair .o{display:flex;align-items:center;gap:7px;min-width:0}
+.pair .nm{font-weight:500;font-size:12.7px;letter-spacing:-.007em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.pair .arrow{color:var(--faint);flex:none}
+.why{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.why em{
+  font-style:normal;font-size:10.6px;color:var(--sub);background:var(--raised-2);
+  border:1px solid var(--line);border-radius:4px;padding:2px 6px;
+}
+.opp:hover .why em{border-color:var(--line-hi)}
+.oppright{display:flex;align-items:center;gap:16px}
+.money{text-align:right}
+.money b{font-size:15.5px;font-weight:600;letter-spacing:-.022em;display:block;font-family:var(--m)}
+.money span{font-size:10.5px;color:var(--faint);display:block;margin-top:2px}
+.fitbar{width:52px}
+.fitbar u{display:block;height:3px;border-radius:2px;background:var(--seq-0);overflow:hidden}
+.fitbar u i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--violet));border-radius:2px}
+.fitbar span{font:500 10px/1 var(--m);color:var(--sub);display:block;margin-top:5px;text-align:right}
+
+.mini{padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .1s}
+.mini:last-child{border-bottom:none}
+.mini:hover{background:var(--raised)}
+.mini .mh{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.mini .mh .rank{font:500 10.5px/1 var(--m);color:var(--faint)}
+.mini.lead .mh .rank{color:var(--act)}
+.mini .mh .spacer{flex:1;display:block}
+.mini .mh b{font-size:14.5px;font-weight:600;letter-spacing:-.02em;color:var(--act)}
+.mini .mn{font-size:12.6px;font-weight:500;letter-spacing:-.007em;line-height:1.35}
+.mini .mo{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.2px;color:var(--sub)}
+.mini .mo svg{color:var(--faint);flex:none}
+.mini .why{margin-top:8px}
+
+/* ============ BATCH ============ */
+.batch{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.batch>header{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line)}
+.batch>header .d{font:500 10.5px/1 var(--m);color:var(--faint)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:9px;padding:13px}
+.clip{
+  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);overflow:hidden;
+  cursor:pointer;transition:border-color .12s,transform .1s;
+}
+.clip:hover{border-color:var(--line-hi);transform:translateY(-1px)}
+.clip.armed{border-color:rgba(160,140,255,.38)}
+.clip.unmatched{border-color:rgba(246,185,59,.32)}
+.clip .thumb{
+  height:58px;background:
+    repeating-linear-gradient(90deg,#17171c 0 3px,transparent 3px 6px),
+    linear-gradient(135deg,#1b1b24,#121216);
+  display:flex;align-items:flex-end;justify-content:space-between;padding:7px 8px;
+}
+.clip .thumb .len{font:400 9.5px/1 var(--m);color:var(--sub);background:rgba(8,8,10,.8);
+  border-radius:3px;padding:3px 4px}
+.clip .body{padding:9px 10px}
+.clip .nm{font-size:12.2px;font-weight:500;letter-spacing:-.006em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px}
+.clip .mt{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10.8px;color:var(--faint)}
+.clip .mt .spacer{flex:1}
+
+/* ============ MATRIX (demoted to power view) ============ */
+.mwrap{overflow:auto;max-height:470px;position:relative}
+.mtx{border-collapse:separate;border-spacing:0;min-width:max-content}
+.mtx th.rh{
+  position:sticky;left:0;z-index:3;background:var(--surface);text-align:left;
+  padding:0 11px;min-width:168px;max-width:168px;border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);height:34px;
+}
+.mtx thead th{position:sticky;top:0;z-index:4;background:var(--surface);height:76px;
+  padding:0;border-bottom:1px solid var(--line)}
+.mtx thead th.corner{left:0;z-index:5;border-right:1px solid var(--line)}
+.mtx .vlab{
+  writing-mode:vertical-rl;transform:rotate(180deg);font:400 10.5px/1 var(--f);
+  color:var(--sub);height:68px;margin:4px auto 0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:14px;
+}
+.mtx td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.mtx .cell{
+  width:34px;height:34px;display:block;position:relative;cursor:pointer;
+  transition:transform .1s, box-shadow .1s;
+}
+.mtx .cell:hover{transform:scale(1.22);z-index:6;box-shadow:0 0 0 1px var(--lilac),0 8px 22px -6px #000}
+.mtx .cell.tried::after{
+  content:"";position:absolute;inset:auto 3px 3px auto;width:4px;height:4px;
+  border-radius:50%;background:var(--act);
+}
+.mtx tr.rhi td{background:rgba(160,140,255,.045)}
+.mtx td.chi{background:rgba(160,140,255,.045)}
+.mtx .rowname{font-size:12px;font-weight:500;letter-spacing:-.006em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;display:block}
+.mtx .rowsub{font:400 10px/1 var(--m);color:var(--faint);margin-top:2px}
+
+#mtip{
+  position:fixed;z-index:90;pointer-events:none;opacity:0;transform:translateY(5px);
+  transition:opacity .11s,transform .11s;background:var(--raised);
+  border:1px solid var(--line-hi);border-radius:var(--r-sm);padding:10px 12px;
+  box-shadow:0 20px 48px -14px #000;max-width:268px;
+}
+#mtip.on{opacity:1;transform:none}
+#mtip .tt{font-size:12.3px;font-weight:500;letter-spacing:-.006em}
+#mtip .ts{font-size:11px;color:var(--faint);margin-top:3px}
+#mtip .tr{display:flex;justify-content:space-between;gap:14px;font-size:11.4px;margin-top:7px}
+#mtip .tr span{color:var(--sub)} #mtip .tr b{font-family:var(--m);font-size:11.2px;font-weight:500}
+
+/* ============ AGENT / MCP VIEW ============ */
+.tool{
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;
+  padding:11px 13px;border-bottom:1px solid var(--line);
+}
+.tool:last-child{border-bottom:none}
+.tool code{
+  font-family:var(--m);font-size:12px;color:var(--violet);font-weight:500;
+}
+.tool .d{font-size:11.6px;color:var(--sub);margin-top:4px;max-width:560px}
+.sig{
+  font-family:var(--m);font-size:10.6px;color:var(--faint);margin-top:5px;
+  background:var(--raised);border:1px solid var(--line);border-radius:5px;padding:5px 7px;
+  display:inline-block;max-width:100%;overflow-x:auto;white-space:nowrap;
+}
+.term{
+  background:#060608;border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:12px 13px;font-family:var(--m);font-size:11.6px;line-height:1.75;overflow-x:auto;
+}
+.term .c{color:var(--faint)} .term .k{color:var(--violet)} .term .s{color:var(--act)}
+.term .g{color:var(--good)} .term .p{color:var(--sub)}
+.feed{display:grid;gap:0}
+.fe{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:start;
+  padding:9px 13px;border-bottom:1px solid var(--line);font-size:12.3px}
+.fe:last-child{border-bottom:none}
+.fe .ic{width:14px;height:14px;display:grid;place-items:center;margin-top:1px}
+.fe .ag{font-family:var(--m);font-size:10.6px;color:var(--violet)}
+.fe time{font:400 10.5px/1 var(--m);color:var(--faint);white-space:nowrap;margin-top:2px}
+
+/* ============ pairing tray ============ */
+.tray{
+  position:fixed;left:216px;right:0;bottom:0;z-index:40;
+  background:rgba(18,18,20,.93);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line-hi);padding:12px 18px;
+  transform:translateY(105%);transition:transform .22s cubic-bezier(.3,.8,.3,1);
+  box-shadow:0 -18px 46px -18px #000;
+}
+.tray.on{transform:none}
+.tray .in{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.slot{
+  display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:var(--r-sm);
+  border:1px dashed var(--line-hi);background:var(--raised);min-width:190px;font-size:12.3px;
+}
+.slot.full{border-style:solid;border-color:rgba(160,140,255,.35)}
+.slot .lbl{font-size:9px}
+.slot .nm{font-weight:500;letter-spacing:-.006em;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:220px}
+.slot button{color:var(--faint);display:grid;place-items:center}
+.slot button:hover{color:var(--bad)}
+
+/* ============ drawer ============ */
+.scrim{position:fixed;inset:0;background:rgba(4,4,6,.68);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);z-index:70;
+  background:var(--surface);border-left:1px solid var(--line-hi);
+  transform:translateX(100%);transition:transform .26s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;box-shadow:-30px 0 70px -24px #000;
+}
+.drawer.on{transform:none}
+.drawer>header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer>header h2{font-size:15px;font-weight:600;letter-spacing:-.018em}
+.dbody{flex:1;overflow-y:auto;padding:16px}
+.dfoot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:center}
+
+.vrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:none}
+.vdot{width:8px;height:8px;border-radius:50%;background:var(--seq-3);flex:none}
+.vdot.win{background:var(--act);box-shadow:0 0 9px rgba(246,185,59,.6)}
+.field{margin-bottom:13px}
+.field label{display:block;font:500 9.5px/1 var(--m);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:7px}
+.field input,.field textarea,.field select{
+  width:100%;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:9px 11px;font-size:12.8px;color:var(--ink);
+}
+.field textarea{min-height:82px;resize:vertical;line-height:1.55}
+.field input:focus,.field textarea:focus{border-color:rgba(160,140,255,.45);outline:none}
+
+/* ============ palette / toasts ============ */
+.pal{position:fixed;inset:0;z-index:95;display:none;place-items:start center;padding-top:14vh;
+  background:rgba(4,4,6,.6);backdrop-filter:blur(3px)}
+.pal.on{display:grid}
+.palbox{width:min(560px,94vw);background:var(--surface);border:1px solid var(--line-hi);
+  border-radius:var(--r-lg);overflow:hidden;box-shadow:0 34px 84px -24px #000}
+.palbox input{width:100%;padding:15px 17px;font-size:14.5px;border-bottom:1px solid var(--line);background:none}
+.palbox input::placeholder{color:var(--faint)}
+.palist{max-height:360px;overflow-y:auto;padding:6px}
+.palrow{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r-sm);
+  font-size:12.8px;cursor:pointer}
+.palrow.on,.palrow:hover{background:var(--raised)}
+.palrow .k{margin-left:auto;font:400 10px/1 var(--m);color:var(--faint)}
+.palrow .g{font:500 9.5px/1 var(--m);color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+
+.toasts{position:fixed;right:18px;bottom:18px;z-index:98;display:flex;flex-direction:column;gap:9px}
+.toast{display:flex;align-items:center;gap:10px;background:var(--raised);
+  border:1px solid var(--line-hi);border-radius:var(--r-sm);padding:11px 14px;font-size:12.5px;
+  box-shadow:0 18px 44px -14px #000;animation:tin .22s cubic-bezier(.3,.9,.3,1);max-width:370px}
+@keyframes tin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.toast .dot{background:var(--act)}
+
+/* ============================================================
+   RESPONSIVE
+   Desktop keeps the two-pane shell. Below 900px the rail goes
+   off-canvas; below 640px every multi-column grid collapses and
+   the dense rows restack. Inline grid-template-columns in the
+   markup need !important to be overridden here.
+   ============================================================ */
+.only-m{display:none}
+.tscroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.railscrim{position:fixed;inset:0;background:rgba(4,4,6,.66);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:49}
+.railscrim.on{opacity:1;pointer-events:auto}
+.tabbar{display:none}
+
+@media(max-width:900px){
+  .only-m{display:grid}
+  .app{grid-template-columns:1fr}
+  .rail{
+    position:fixed;top:0;left:0;bottom:0;width:248px;z-index:50;
+    background:var(--surface);border-right:1px solid var(--line-hi);
+    transform:translateX(-102%);transition:transform .24s cubic-bezier(.3,.8,.3,1);
+    box-shadow:26px 0 60px -24px #000;
+  }
+  body.nav-open .rail{transform:none}
+  .tray{left:0}
+  .topbar{padding:0 12px;gap:8px}
+  .crumb span:first-child,.crumb span:nth-child(2){display:none}
+  .stamp{display:none}
+  .grid.g4{grid-template-columns:repeat(2,1fr)}
+  /* two-pane views stack */
+  #view-audit>.grid,#view-pages>.grid,#view-leads>.grid,
+  #view-agents>.grid,#view-settings>.grid{grid-template-columns:1fr!important}
+  #view-agents .grid[style*="1.1fr"]{grid-template-columns:1fr!important}
+}
+
+@media(max-width:640px){
+  body{font-size:13px}
+  .scroll{padding:12px 12px 92px}
+  .scroll.tray-open{padding-bottom:210px}
+
+  /* --- top bar: burger, title, one action --- */
+  .topbar{height:52px;padding:0 10px}
+  .chip-live{display:none}
+  #rangeseg,#agentbtn{display:none}
+  .crumb{font-size:14px;font-weight:600;letter-spacing:-.015em}
+  .crumb b{font-weight:600}
+  .btn{padding:7px 11px;font-size:12px}
+  #newdrop span{display:none}
+
+  /* --- bottom tab bar --- */
+  .tabbar{
+    display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;
+    z-index:41;background:rgba(8,8,10,.94);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tabbar button{
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;
+    color:var(--faint);font-size:9.5px;letter-spacing:.02em;
+  }
+  .tabbar button i{font-style:normal;font-size:15px;line-height:1}
+  .tabbar button.on{color:var(--act)}
+
+  /* --- every multi-column grid to one column --- */
+  .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}
+  .view .grid[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+  .view .grid[style*="min-width:340px"]{min-width:0!important}
+  #view-audit .grid.g3,#view-opp .grid.g4,#view-batches .grid.g4,
+  #dropkpi,#leadkpi,#view-agents .grid.g4{
+    grid-template-columns:repeat(2,1fr)!important;gap:9px}
+  .fig{font-size:22px} .fig.sm{font-size:19px}
+  #a-money{font-size:28px!important}
+
+  /* --- panel headers wrap, filter segs scroll sideways --- */
+  .panel>header{flex-wrap:wrap;padding:11px 12px;gap:8px}
+  .panel>header .spacer{flex:1 0 100%;height:0;order:-1}
+  .panel>header h3{order:-2}
+  .panel>header .sub{order:-2;flex:1}
+  .seg{flex:none}
+  .panel>header .seg{overflow-x:auto;max-width:100%}
+  .pad{padding:12px}
+
+  /* --- opportunity rows restack --- */
+  .opp{grid-template-columns:1fr;gap:7px;padding:12px}
+  .opp .rank{position:absolute;opacity:0}
+  .opp{position:relative}
+  .pair{gap:7px}
+  .pair .nm{max-width:100%;white-space:normal;font-size:13px;line-height:1.35}
+  .pair .arrow{transform:rotate(90deg);margin-left:2px}
+  .oppright{justify-content:space-between;gap:10px;
+    border-top:1px solid var(--line);padding-top:9px;margin-top:2px}
+  .fitbar{width:78px}
+  .fitbar span{text-align:left}
+  .money{text-align:right}
+  .why em{font-size:10.4px}
+
+  /* --- waffle: fewer, larger squares so it stays legible --- */
+  #a-waffle{--cols:16!important;gap:4px}
+  .wkey{gap:9px 14px;font-size:10.8px}
+
+  /* --- matrix: narrower sticky header --- */
+  .mtx th.rh{min-width:124px;max-width:124px}
+  .mtx .cell{width:30px;height:30px}
+  .mwrap{max-height:62vh}
+  #mtip{max-width:min(280px,calc(100vw - 24px))}
+
+  /* --- charts --- */
+  .dbars{height:92px;gap:5px}
+  .ring{width:106px;height:106px}
+
+  /* --- batch clips: two across --- */
+  .clips{grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}
+  .clip .nm{font-size:11.6px;min-height:31px}
+
+  /* --- pairing tray stacks --- */
+  .tray{padding:11px 12px calc(11px + env(safe-area-inset-bottom));bottom:0}
+  .tray .in{gap:8px}
+  .tray .in>svg{display:none}
+  .slot{min-width:0;flex:1 1 100%}
+  #trayexp{flex:1 1 100%}
+  .tray .spacer{display:none}
+  #traycancel,#traygo{flex:1}
+  body.tray-up .tabbar{display:none}
+
+  /* --- drawer full width --- */
+  .drawer{width:100vw}
+  .dfoot{flex-wrap:wrap}
+  .dfoot .btn{flex:1}
+  .dfoot .stamp{flex:1 0 100%;text-align:center}
+
+  /* --- palette --- */
+  .pal{padding-top:0;align-items:stretch}
+  .palbox{width:100vw;height:100dvh;border-radius:0}
+  .palist{max-height:none;height:calc(100dvh - 56px)}
+
+  /* --- mini rows + agent tools --- */
+  .tool{grid-template-columns:1fr;gap:8px}
+  .tool button{justify-self:start}
+  .sig{font-size:10px}
+  .term{font-size:10.4px}
+  .toasts{left:12px;right:12px;bottom:78px}
+  .toast{max-width:none}
+}
+
+@media(max-width:380px){
+  #view-opp .grid.g4,#view-audit .grid.g3,#dropkpi,#leadkpi{
+    grid-template-columns:1fr!important}
+  #a-waffle{--cols:12!important}
+}
+
+
+@media(max-width:640px){
+  .cbar{display:none}
+  #a-chan .num{font-size:11.4px}
+  .nav a i,.tabbar button i{font-variant-emoji:text}
+}
+
+/* coarse pointer: no hover tooltips, so make targets bigger */
+@media(hover:none){
+  .mtx .cell:hover{transform:none;box-shadow:none}
+  .waffle i:hover{transform:none}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= RAIL ================= -->
+  <nav class="rail">
+    <div class="brand">
+      <div class="mark"></div><b>Offerdeck</b>
+      <span class="env">DEMO</span>
+    </div>
+
+    <div class="jump">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="jumpin" placeholder="Jump to" readonly><kbd>⌘K</kbd>
+    </div>
+
+    <div class="nav" id="nav">
+      <h6>Plan</h6>
+      <a href="#" data-v="audit"><i>◫</i>Dead inventory<span class="n hot" id="n-dead">—</span></a>
+      <a href="#" data-v="opp" class="on"><i>◆</i>Opportunities<span class="n" id="n-opp">—</span></a>
+      <a href="#" data-v="batches"><i>▦</i>Batches<span class="n" id="n-bat">—</span></a>
+      <a href="#" data-v="board"><i>⊞</i>Match board</a>
+      <h6>Run</h6>
+      <a href="#" data-v="drops"><i>⚡︎</i>Drops<span class="n" id="n-drop">—</span></a>
+      <a href="#" data-v="offers"><i>◉</i>Offers<span class="n" id="n-off">—</span></a>
+      <a href="#" data-v="pages"><i>▤</i>Pages<span class="n" id="n-pg">—</span></a>
+      <h6>Grow</h6>
+      <a href="#" data-v="leads"><i>↯</i>Leads<span class="n" id="n-ld">—</span></a>
+      <a href="#" data-v="agents"><i>⌁</i>Agents &amp; API<span class="n" id="n-ag">—</span></a>
+      <h6>Library</h6>
+      <a href="#" data-v="templates"><i>◱</i>Templates<span class="n" id="n-tpl">—</span></a>
+      <a href="#" data-v="settings"><i>⚙</i>Channels</a>
+
+      <h6>Channels</h6>
+      <div class="clusters" id="clusters"></div>
+    </div>
+
+    <div class="railfoot">
+      <div class="lbl">Captured this month</div>
+      <div class="big" id="rf-leads">—<em>leads</em></div>
+      <div class="meter"><i id="rf-meter" style="width:0%"></i></div>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="iconbtn only-m" id="burger" aria-label="Menu">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="crumb"><span>Offerdeck</span><span>/</span><b id="crumb">Opportunities</b></div>
+      <span class="chip-live"><span class="dot"></span>Live</span>
+      <span class="stamp" id="stamp">Updated 12s ago</span>
+      <div class="spacer"></div>
+      <div class="seg" id="rangeseg">
+        <button data-r="7">7d</button><button data-r="30" class="on">30d</button><button data-r="90">90d</button>
+      </div>
+      <button class="iconbtn" id="agentbtn" title="Agent activity"><span class="pip"></span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg></button>
+      <button class="btn" id="newdrop">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>New drop</button>
+    </header>
+
+    <div class="scroll" id="scroll">
+
+      <!-- ============ DEAD INVENTORY ============ -->
+      <section class="view" id="view-audit">
+        <div class="grid" style="grid-template-columns:1.25fr .95fr;align-items:start">
+          <div class="panel">
+            <header><h3>Dead inventory report</h3><span class="sub">@dumbmoneytrader · YouTube + X + Shorts</span>
+              <div class="spacer"></div><span class="tag vi">Auto-scanned</span></header>
+            <div class="pad">
+              <div class="grid g3" style="gap:16px">
+                <div><div class="lbl">Videos published</div><div class="fig" id="a-vids">—</div>
+                  <div class="delta"><span>all time, 3 channels</span></div></div>
+                <div><div class="lbl">Lifetime views</div><div class="fig" id="a-views">—</div>
+                  <div class="delta"><span>still earning daily</span></div></div>
+                <div><div class="lbl">Have a working link</div><div class="fig" id="a-cov">—</div>
+                  <div class="delta"><b class="dn">▼ 95.9%</b><span>of your work captures nothing</span></div></div>
+              </div>
+
+              <div style="margin-top:22px">
+                <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">
+                  <span class="lbl">Every video you have ever published</span>
+                  <div class="spacer" style="flex:1"></div>
+                  <span class="stamp" id="a-hover">hover a square</span>
+                </div>
+                <div class="waffle" id="a-waffle" style="--cols:42"></div>
+                <div class="wkey">
+                  <span><b style="background:var(--violet)"></b>Capturing leads now</span>
+                  <span><b style="background:var(--seq-4)"></b>Link existed, now dead</span>
+                  <span><b style="background:#232430"></b>Never had a link</span>
+                  <span><b style="background:var(--act)"></b>Top opportunity</span>
+                </div>
+              </div>
+
+              <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+                <div class="lbl" style="margin-bottom:12px">Coverage by channel</div>
+                <div id="a-chan"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid" style="gap:11px">
+            <div class="panel" style="border-color:rgba(246,185,59,.3)">
+              <div class="pad">
+                <div class="lbl">Monthly leads left on the table</div>
+                <div class="fig" id="a-money" style="color:var(--act);font-size:34px">—</div>
+                <div class="delta"><span id="a-moneysub">—</span></div>
+                <div style="height:1px;background:var(--line);margin:15px 0"></div>
+                <div class="lbl" style="margin-bottom:10px">Where it is hiding</div>
+                <div id="a-break"></div>
+                <button class="btn" style="width:100%;justify-content:center;margin-top:15px" id="a-fix">
+                  Fix the top 3 now</button>
+              </div>
+            </div>
+            <div class="panel">
+              <header><h3>Your best untried pairings</h3></header>
+              <div id="a-top"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <header><h3>What changes if you fix the top 20</h3>
+            <span class="sub">no new filming — same videos, working links</span>
+            <div class="spacer" style="flex:1"></div>
+            <span class="tag vi">projection</span></header>
+          <div class="pad">
+            <div class="grid" style="grid-template-columns:auto 1fr;gap:24px;align-items:center">
+              <div class="grid g3" style="gap:20px;min-width:340px">
+                <div><div class="lbl">Leads / mo today</div><div class="fig sm" id="pj-now">—</div></div>
+                <div><div class="lbl">After</div><div class="fig sm" id="pj-aft" style="color:var(--act)">—</div></div>
+                <div><div class="lbl">Change</div><div class="fig sm" id="pj-pct" style="color:var(--good)">—</div></div>
+              </div>
+              <div>
+                <div class="dbars" id="pj-bars"></div>
+                <div class="axis"><span>month 1</span><span>month 3</span><span>month 6</span><span>month 12</span></div>
+                <div style="display:flex;gap:16px;margin-top:11px;font-size:11.2px;color:var(--sub)">
+                  <span style="display:inline-flex;align-items:center;gap:6px"><b style="width:9px;height:4px;border-radius:1px;background:var(--deep);display:block"></b>cumulative on today's setup</span>
+                  <span style="display:inline-flex;align-items:center;gap:6px"><b style="width:9px;height:4px;border-radius:1px;background:var(--violet);display:block"></b>added by fixing the top 20</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:11.8px;color:var(--sub);line-height:1.7;max-width:900px">
+              Your back catalogue keeps pulling views whether or not it has a link on it. Every month
+              you leave those 141 videos bare, the gap compounds &mdash; and unlike new content, closing
+              it costs you <b style="color:var(--ink)">no filming time at all</b>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ OPPORTUNITIES (default) ============ -->
+      <section class="view on" id="view-opp">
+        <div class="grid g4" style="margin-bottom:12px">
+          <div class="panel"><div class="pad"><div class="lbl">Untried pairings</div>
+            <div class="fig sm" id="o-k1">—</div>
+            <div class="delta"><span>ranked by expected revenue</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Top-20 upside / mo</div>
+            <div class="fig sm" id="o-k2" style="color:var(--act)">—</div>
+            <div class="delta"><span id="o-k2s">—</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Unpaired creatives</div>
+            <div class="fig sm" id="o-k3">—</div>
+            <div class="delta"><span id="o-k3s">—</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Offers never promoted</div>
+            <div class="fig sm" id="o-k4">—</div>
+            <div class="delta"><span>built but never promoted</span></div></div></div>
+        </div>
+
+        <div class="panel">
+          <header>
+            <h3>What to do next</h3>
+            <span class="sub" id="oppsub">a plan, not a sorted table</span>
+            <div class="spacer"></div>
+            <div class="seg" id="oppfilter">
+              <button data-f="all" class="on">All</button>
+              <button data-f="Short">Shorts</button>
+              <button data-f="YouTube">Long-form</button>
+              <button data-f="X">X</button>
+            </div>
+            <div class="seg" id="oppmode">
+              <button data-m="plan" class="on" title="One drop per creative, max two per offer">Plan</button>
+              <button data-m="raw" title="Pure ranking, repeats allowed">Raw</button>
+            </div>
+            <div class="seg" id="oppsort">
+              <button data-s="rev" class="on">$ / mo</button>
+              <button data-s="leads">Leads</button>
+              <button data-s="fit">Fit</button>
+              <button data-s="reach">Reach</button>
+            </div>
+          </header>
+          <div id="opplist"></div>
+        </div>
+      </section>
+
+      <!-- ============ BATCHES ============ -->
+      <section class="view" id="view-batches">
+        <div class="grid g4" style="margin-bottom:12px">
+          <div class="panel"><div class="pad"><div class="lbl">Open batches</div><div class="fig sm" id="b-k1">—</div>
+            <div class="delta"><span>filming days not yet scheduled</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Clips waiting on an offer</div><div class="fig sm" id="b-k2" style="color:var(--act)">—</div>
+            <div class="delta"><span>match them to arm the drop</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Armed, waiting on URL</div><div class="fig sm" id="b-k3">—</div>
+            <div class="delta"><span>fires the second the link resolves</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Avg clips per batch</div><div class="fig sm" id="b-k4">—</div>
+            <div class="delta"><span>across your last 6 sessions</span></div></div></div>
+        </div>
+        <div class="grid" style="gap:12px" id="batchlist"></div>
+      </section>
+
+      <!-- ============ MATCH BOARD ============ -->
+      <section class="view" id="view-board">
+        <div class="panel" style="margin-bottom:12px">
+          <header>
+            <h3>Match board</h3>
+            <span class="sub">power view — every offer × every creative</span>
+            <div class="spacer"></div>
+            <div class="seg" id="mmetric">
+              <button data-m="rev" class="on">$ / mo</button><button data-m="leads">Leads</button>
+              <button data-m="fit">Fit</button><button data-m="reach">Reach</button>
+            </div>
+            <div class="seg" id="mplat">
+              <button data-p="all" class="on">All</button><button data-p="Short">Shorts</button>
+              <button data-p="YouTube">Long</button><button data-p="X">X</button>
+            </div>
+            <div class="seg" id="monly">
+              <button data-o="all" class="on">Everything</button><button data-o="untried">Untried</button>
+            </div>
+          </header>
+          <div class="mwrap" id="mwrap"></div>
+          <div style="display:flex;align-items:center;gap:14px;padding:10px 13px;border-top:1px solid var(--line)">
+            <span class="lbl">Low</span>
+            <div style="display:flex;gap:3px">
+              <i style="width:22px;height:9px;border-radius:2px;background:var(--seq-0);display:block"></i>
+              <i style="width:22px;height:9px;border-radius:2px;background:var(--seq-2);display:block"></i>
+              <i style="width:22px;height:9px;border-radius:2px;background:var(--seq-3);display:block"></i>
+              <i style="width:22px;height:9px;border-radius:2px;background:var(--seq-4);display:block"></i>
+              <i style="width:22px;height:9px;border-radius:2px;background:var(--seq-5);display:block"></i>
+              <i style="width:22px;height:9px;border-radius:2px;background:var(--seq-6);display:block"></i>
+              <i style="width:22px;height:9px;border-radius:2px;background:var(--seq-7);display:block"></i>
+            </div>
+            <span class="lbl">High</span>
+            <div class="spacer" style="flex:1"></div>
+            <span class="stamp" id="mnote">● amber corner = already tried &nbsp;·&nbsp; scale is relative to the current view</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DROPS ============ -->
+      <section class="view" id="view-drops">
+        <div class="grid g4" style="margin-bottom:12px" id="dropkpi"></div>
+        <div class="panel"><header><h3>Pipeline</h3><span class="sub">drafted → armed → fired → capturing</span></header>
+          <div id="pipe"></div></div>
+      </section>
+
+      <!-- ============ OFFERS ============ -->
+      <section class="view" id="view-offers">
+        <div class="panel"><header><h3>Offers</h3><div class="spacer"></div>
+          <input id="offq" placeholder="Filter offers" style="background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12px;width:190px">
+          <button class="btn sm ghost" id="newoffer">New offer</button></header>
+          <div class="tscroll"><table><thead><tr><th>Offer</th><th>Status</th><th>Audience</th><th class="r">$ / lead</th>
+            <th class="r">Pages</th><th class="r">Best CVR</th><th class="r">Leads 30d</th><th class="r">Revenue</th></tr></thead>
+            <tbody id="offbody"></tbody></table></div></div>
+      </section>
+
+      <!-- ============ PAGES ============ -->
+      <section class="view" id="view-pages">
+        <div class="grid" style="grid-template-columns:.85fr 1.15fr;align-items:start">
+          <div class="panel"><header><h3>Pages</h3><span class="sub">latest version shown</span></header>
+            <div id="pagelist"></div></div>
+          <div class="panel" id="pagedetail"></div>
+        </div>
+      </section>
+
+      <!-- ============ LEADS ============ -->
+      <section class="view" id="view-leads">
+        <div class="grid g4" style="margin-bottom:12px" id="leadkpi"></div>
+        <div class="grid" style="grid-template-columns:1.35fr .85fr;align-items:start">
+          <div class="panel"><header><h3>Recent leads</h3><div class="spacer"></div>
+            <input id="leadq" placeholder="Filter" style="background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12px;width:160px">
+            <button class="btn sm ghost" id="expcsv">CSV</button>
+            <button class="btn sm ghost" id="expjson">JSON</button></header>
+            <div class="tscroll"><table><thead><tr><th>Lead</th><th>Offer</th><th>Source</th><th>Synced</th><th class="r">When</th></tr></thead>
+              <tbody id="leadbody"></tbody></table></div></div>
+          <div class="panel"><header><h3>Destinations</h3><span class="sub">your list, your platform</span></header>
+            <div id="sync"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ AGENTS & API ============ -->
+      <section class="view" id="view-agents">
+        <div class="grid g4" style="margin-bottom:12px">
+          <div class="panel"><div class="pad"><div class="lbl">Agent calls 30d</div><div class="fig sm" id="ag-k1">—</div>
+            <div class="delta"><b class="up">▲ 41%</b><span>vs prior 30d</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Drops created by agents</div><div class="fig sm" id="ag-k2">—</div>
+            <div class="delta"><span id="ag-k2s">—</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Connected agents</div><div class="fig sm" id="ag-k3">—</div>
+            <div class="delta"><span>via MCP</span></div></div></div>
+          <div class="panel"><div class="pad"><div class="lbl">Median match latency</div><div class="fig sm">1.4<em>s</em></div>
+            <div class="delta"><span>transcript already indexed</span></div></div></div>
+        </div>
+
+        <div class="grid" style="grid-template-columns:1.1fr .9fr;align-items:start;margin-bottom:12px">
+          <div class="panel"><header><h3>MCP tools</h3><span class="sub">offerdeck-mcp · 14 tools</span>
+            <div class="spacer"></div><span class="tag gd"><span class="dot" style="background:var(--good)"></span>Connected</span></header>
+            <div id="tools"></div></div>
+          <div class="grid" style="gap:12px">
+            <div class="panel"><header><h3>Connect in one line</h3></header><div class="pad">
+              <div class="term" id="mcpsnip"></div>
+              <div style="display:flex;gap:8px;margin-top:11px">
+                <button class="btn sm ghost" id="copymcp">Copy config</button>
+                <button class="btn sm ghost" id="newkey">New API key</button>
+              </div></div></div>
+            <div class="panel"><header><h3>What an agent just did</h3></header>
+              <div class="feed" id="agfeed"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TEMPLATES ============ -->
+      <section class="view" id="view-templates">
+        <div class="panel"><header><h3>Templates</h3><span class="sub">pin a structure, reuse it on any offer</span></header>
+          <div class="grid g3" style="padding:13px" id="pins"></div></div>
+      </section>
+
+      <!-- ============ CHANNELS ============ -->
+      <section class="view" id="view-settings">
+        <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
+          <div class="panel"><header><h3>Connected channels</h3>
+            <span class="sub">read-only — we never host your video</span></header>
+            <div id="chans"></div></div>
+          <div class="panel"><header><h3>What we store</h3></header><div class="pad">
+            <div class="tscroll"><table><tbody id="storetbl"></tbody></table></div>
+            <div style="margin-top:13px;font-size:11.6px;color:var(--sub);line-height:1.65">
+              We keep the <b style="color:var(--ink)">index</b>, never the bytes. Transcripts cost
+              ~$0.006/min to produce and make every video searchable forever. Your files stay on
+              YouTube, TikTok and X where they already live.</div>
+          </div></div>
+        </div>
+      </section>
+
+    </div><!-- /scroll -->
+  </div><!-- /main -->
+  <div class="railscrim" id="railscrim"></div>
+</div><!-- /app -->
+
+<nav class="tabbar" id="tabbar">
+  <button data-v="audit"><i>◫</i><span>Dead</span></button>
+  <button data-v="opp" class="on"><i>◆</i><span>Next</span></button>
+  <button data-v="batches"><i>▦</i><span>Batches</span></button>
+  <button data-v="drops"><i>⚡︎</i><span>Drops</span></button>
+  <button data-m="1"><i>≡</i><span>More</span></button>
+</nav>
+
+<div class="tray" id="tray"><div class="in">
+  <span class="lbl">Pair</span>
+  <div class="slot" id="slot-o"><span class="lbl">Offer</span><span class="nm" style="color:var(--faint)">pick one</span></div>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--faint)" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  <div class="slot" id="slot-a"><span class="lbl">Creative</span><span class="nm" style="color:var(--faint)">pick one</span></div>
+  <div id="trayexp" style="font-size:12px;color:var(--sub)"></div>
+  <div class="spacer" style="flex:1"></div>
+  <button class="btn ghost sm" id="traycancel">Clear</button>
+  <button class="btn" id="traygo">Create drop</button>
+</div></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header><h2 id="dtitle">—</h2><div class="spacer" style="flex:1"></div>
+    <button class="iconbtn" id="dclose"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></header>
+  <div class="dbody" id="dbody"></div>
+  <div class="dfoot" id="dfoot"></div>
+</aside>
+
+<div class="pal" id="pal"><div class="palbox">
+  <input id="palin" placeholder="Jump to a view, offer, video or agent tool…">
+  <div class="palist" id="palist"></div>
+</div></div>
+
+<div id="mtip" role="tooltip"></div>
+<div class="toasts" id="toasts"></div>
+<script>
+"use strict";
+/* ============================================================
+   DATA — demo fixture for a mid-size creator account
+   ============================================================ */
+const OFFERS=[
+ {id:"o1",n:"AI Prompts & Workflow Vault",st:"live",aud:["ai","builders","creators"],epl:3.10,px:"$0 → $47"},
+ {id:"o2",n:"Trading Psychology Course",st:"live",aud:["traders","psychology"],epl:9.40,px:"$297"},
+ {id:"o3",n:"1-on-1 Trade Review",st:"live",aud:["traders","serious"],epl:31.00,px:"$497"},
+ {id:"o4",n:"Free Risk Calculator",st:"live",aud:["traders","beginners"],epl:1.20,px:"Free"},
+ {id:"o5",n:"Sovereign Stack Newsletter",st:"live",aud:["builders","finance","creators"],epl:0.85,px:"Free"},
+ {id:"o6",n:"Backtesting Template Pack",st:"built",aud:["traders","builders"],epl:4.60,px:"$67"},
+ {id:"o7",n:"Creator Monetization Teardown",st:"built",aud:["creators","builders"],epl:6.20,px:"$127"},
+ {id:"o8",n:"Discord — Inner Desk",st:"built",aud:["traders","community"],epl:2.40,px:"$29/mo"},
+ {id:"o9",n:"Agent Ops Bootcamp",st:"idea",aud:["ai","builders"],epl:14.00,px:"$397"},
+];
+const ASSETS=[
+ {id:"a1",n:"I revenge traded $4,000 away in 11 minutes",plat:"YouTube",reach:184000,days:3,aud:["traders","psychology"],len:"14:02"},
+ {id:"a2",n:"The only 3 prompts I use to plan a week",plat:"Short",reach:612000,days:5,aud:["ai","creators"],len:"0:48"},
+ {id:"a3",n:"Why your backtest lied to you",plat:"YouTube",reach:96000,days:9,aud:["traders","builders"],len:"18:40"},
+ {id:"a4",n:"Stop sizing like a gambler",plat:"Short",reach:421000,days:11,aud:["traders","beginners"],len:"0:39"},
+ {id:"a5",n:"I let an agent run my whole content stack",plat:"YouTube",reach:143000,days:14,aud:["ai","builders","creators"],len:"22:15"},
+ {id:"a6",n:"Creators are leaving $40k/yr on the table",plat:"X",reach:88000,days:16,aud:["creators","builders"],len:"thread"},
+ {id:"a7",n:"The 2-minute pre-market routine",plat:"Short",reach:287000,days:19,aud:["traders","beginners"],len:"0:52"},
+ {id:"a8",n:"Reading order flow without the hype",plat:"YouTube",reach:71000,days:23,aud:["traders","serious"],len:"26:08"},
+ {id:"a9",n:"Your journal is lying to you",plat:"X",reach:54000,days:25,aud:["traders","psychology"],len:"thread"},
+ {id:"a10",n:"Build a lead magnet in 20 minutes",plat:"YouTube",reach:62000,days:28,aud:["creators","ai"],len:"20:44"},
+ {id:"a11",n:"3 risk rules that saved my account",plat:"Short",reach:338000,days:31,aud:["traders","beginners"],len:"0:44"},
+ {id:"a12",n:"Nobody owns their audience anymore",plat:"X",reach:112000,days:34,aud:["creators","finance"],len:"thread"},
+ {id:"a13",n:"I audited 40 creator funnels",plat:"YouTube",reach:58000,days:38,aud:["creators","builders"],len:"31:12"},
+ {id:"a14",n:"The spreadsheet that replaced my broker tools",plat:"YouTube",reach:44000,days:46,aud:["traders","builders"],len:"17:55"},
+ {id:"a15",n:"Risk of ruin, explained in 60 seconds",plat:"Short",reach:196000,days:52,aud:["traders","beginners"],len:"1:00"},
+ {id:"a16",n:"I ran my newsletter with zero humans",plat:"YouTube",reach:39000,days:58,aud:["ai","creators"],len:"15:20"},
+ {id:"a17",n:"Why most trading Discords die",plat:"X",reach:67000,days:61,aud:["traders","community"],len:"thread"},
+ {id:"a18",n:"Backtest 10 years in one afternoon",plat:"YouTube",reach:51000,days:67,aud:["traders","builders"],len:"23:31"},
+ {id:"a19",n:"The tilt checklist I keep on my desk",plat:"Short",reach:244000,days:73,aud:["traders","psychology"],len:"0:47"},
+ {id:"a20",n:"Prompting is not the skill. Framing is.",plat:"X",reach:131000,days:78,aud:["ai","builders"],len:"thread"},
+ {id:"a21",n:"My entire agent stack, no code",plat:"YouTube",reach:87000,days:84,aud:["ai","builders","creators"],len:"28:40"},
+ {id:"a22",n:"Position size before you look at the chart",plat:"Short",reach:171000,days:91,aud:["traders","beginners"],len:"0:36"},
+ {id:"a23",n:"Nobody is coming to save your business",plat:"X",reach:98000,days:97,aud:["creators","finance"],len:"thread"},
+ {id:"a24",n:"The $29 community that outearns my course",plat:"YouTube",reach:33000,days:104,aud:["creators","community"],len:"19:03"},
+ {id:"a25",n:"Journal every trade or stop trading",plat:"Short",reach:289000,days:112,aud:["traders","psychology"],len:"0:51"},
+];
+/* unpublished batch clips + back catalogue get generated below */
+const PAGES=[
+ {id:"p1",o:"o1",n:"Prompt Vault — main",url:"/vault",v:[
+   {ver:3,cvr:11.4,visits:9140,when:"6d ago",note:"Moved the form above the fold",win:true},
+   {ver:2,cvr:8.1,visits:7320,when:"24d ago",note:"Added 3 testimonials"},
+   {ver:1,cvr:6.7,visits:5100,when:"62d ago",note:"First build"}]},
+ {id:"p2",o:"o1",n:"Prompt Vault — Shorts cut",url:"/vault-s",v:[
+   {ver:2,cvr:14.2,visits:12800,when:"9d ago",note:"One field, no headline",win:true},
+   {ver:1,cvr:9.3,visits:4400,when:"40d ago",note:"Cloned from main"}]},
+ {id:"p3",o:"o2",n:"Psychology Course — sales",url:"/psych",v:[
+   {ver:4,cvr:3.9,visits:6210,when:"11d ago",note:"Added the $4k story",win:true},
+   {ver:3,cvr:2.6,visits:5880,when:"33d ago",note:"Longer VSL"},
+   {ver:2,cvr:2.9,visits:4100,when:"58d ago",note:"Price anchor"},
+   {ver:1,cvr:1.8,visits:2900,when:"91d ago",note:"First build"}]},
+ {id:"p4",o:"o2",n:"Psychology — free chapter",url:"/psych-ch1",v:[
+   {ver:2,cvr:19.6,visits:8700,when:"16d ago",note:"Email only",win:true},
+   {ver:1,cvr:15.1,visits:3300,when:"47d ago",note:"First build"}]},
+ {id:"p5",o:"o3",n:"Trade Review — apply",url:"/review",v:[
+   {ver:2,cvr:2.1,visits:2140,when:"20d ago",note:"Added qualifying questions",win:true},
+   {ver:1,cvr:3.4,visits:1820,when:"55d ago",note:"No qualification"}]},
+ {id:"p6",o:"o4",n:"Risk Calculator",url:"/risk",v:[
+   {ver:3,cvr:26.8,visits:19400,when:"4d ago",note:"Instant result, email after",win:true},
+   {ver:2,cvr:21.2,visits:14100,when:"29d ago",note:"Email gate first"},
+   {ver:1,cvr:18.0,visits:9900,when:"70d ago",note:"First build"}]},
+ {id:"p7",o:"o5",n:"Newsletter — bio page",url:"/stack",v:[
+   {ver:2,cvr:17.3,visits:22600,when:"8d ago",note:"Social proof count",win:true},
+   {ver:1,cvr:12.9,visits:15200,when:"44d ago",note:"First build"}]},
+ {id:"p8",o:"o6",n:"Backtest Pack — sales",url:"/backtest",v:[
+   {ver:1,cvr:null,visits:0,when:"built 12d ago",note:"Never driven traffic"}]},
+ {id:"p9",o:"o7",n:"Monetization Teardown",url:"/teardown",v:[
+   {ver:2,cvr:null,visits:0,when:"built 5d ago",note:"AI rewrite, untested"},
+   {ver:1,cvr:null,visits:0,when:"built 21d ago",note:"First build"}]},
+ {id:"p10",o:"o8",n:"Inner Desk — join",url:"/desk",v:[
+   {ver:1,cvr:5.2,visits:1180,when:"35d ago",note:"First build",win:true}]},
+];
+let DROPS=[
+ {id:"d1",o:"o1",a:"a2",p:"p2",st:"capturing",ch:["X","bio","email"],leads:412,when:"5d ago"},
+ {id:"d2",o:"o2",a:"a1",p:"p4",st:"capturing",ch:["YouTube","X"],leads:188,when:"3d ago"},
+ {id:"d3",o:"o4",a:"a4",p:"p6",st:"capturing",ch:["X","bio"],leads:356,when:"11d ago"},
+ {id:"d4",o:"o5",a:"a12",p:"p7",st:"capturing",ch:["X"],leads:143,when:"34d ago"},
+ {id:"d5",o:"o1",a:"a5",p:"p1",st:"capturing",ch:["YouTube","email"],leads:97,when:"14d ago"},
+ {id:"d6",o:"o4",a:"a7",p:"p6",st:"capturing",ch:["X","bio"],leads:271,when:"19d ago"},
+ {id:"d7",o:"o2",a:"a9",p:"p3",st:"fired",ch:["X"],leads:34,when:"25d ago"},
+ {id:"d8",o:"o3",a:"a8",p:"p5",st:"fired",ch:["YouTube"],leads:19,when:"23d ago"},
+ {id:"d9",o:"o6",a:"a3",p:"p8",st:"armed",ch:["YouTube","X"],leads:0,when:"waiting on URL"},
+ {id:"d10",o:"o7",a:"a13",p:"p9",st:"armed",ch:["YouTube","X","email"],leads:0,when:"waiting on URL"},
+ {id:"d11",o:"o1",a:"a10",p:"p1",st:"draft",ch:["YouTube"],leads:0,when:"—"},
+ {id:"d12",o:"o8",a:"a11",p:"p10",st:"draft",ch:["X"],leads:0,when:"—"},
+];
+const LEADS=[
+ {e:"m•••@gmail.com",o:"o4",src:"a4 · Short",sync:"Kit",t:"4m"},
+ {e:"j•••@proton.me",o:"o1",src:"a2 · Short",sync:"Kit",t:"12m"},
+ {e:"t•••@outlook.com",o:"o1",src:"a2 · Short",sync:"Kit",t:"31m"},
+ {e:"r•••@gmail.com",o:"o2",src:"a1 · YouTube",sync:"Kit",t:"47m"},
+ {e:"s•••@icloud.com",o:"o4",src:"a7 · Short",sync:"pending",t:"1h"},
+ {e:"d•••@gmail.com",o:"o5",src:"a12 · X",sync:"beehiiv",t:"1h"},
+ {e:"k•••@gmail.com",o:"o1",src:"a5 · YouTube",sync:"Kit",t:"2h"},
+ {e:"a•••@hey.com",o:"o4",src:"a4 · Short",sync:"Kit",t:"2h"},
+ {e:"p•••@gmail.com",o:"o2",src:"a1 · YouTube",sync:"Kit",t:"3h"},
+ {e:"n•••@gmail.com",o:"o5",src:"a12 · X",sync:"beehiiv",t:"4h"},
+ {e:"c•••@yahoo.com",o:"o4",src:"a7 · Short",sync:"Kit",t:"5h"},
+ {e:"b•••@gmail.com",o:"o1",src:"a2 · Short",sync:"Kit",t:"6h"},
+ {e:"v•••@gmail.com",o:"o3",src:"a8 · YouTube",sync:"Kit",t:"8h"},
+ {e:"l•••@gmail.com",o:"o1",src:"a5 · YouTube",sync:"pending",t:"9h"},
+ {e:"g•••@fastmail.com",o:"o5",src:"a12 · X",sync:"beehiiv",t:"11h"},
+ {e:"w•••@gmail.com",o:"o4",src:"a4 · Short",sync:"Kit",t:"13h"},
+ {e:"e•••@gmail.com",o:"o2",src:"a9 · X",sync:"Kit",t:"16h"},
+ {e:"y•••@gmail.com",o:"o1",src:"a2 · Short",sync:"Kit",t:"19h"},
+];
+const SYNC=[
+ {n:"Kit",d:"ConvertKit · 8,420 subs",st:"live",out:1986,tag:"gd"},
+ {n:"beehiiv",d:"Sovereign Stack · 1,204 subs",st:"live",out:331,tag:"gd"},
+ {n:"Beacons",d:"bio page",st:"off",out:0,tag:""},
+ {n:"Webhook",d:"POST to your stack",st:"live",out:2317,tag:"gd"},
+ {n:"CSV / JSON",d:"manual export, always on",st:"live",out:0,tag:"gd"},
+];
+const TEMPLATES=[
+ {n:"Shorts → one-field capture",d:"Headline, one email field, instant deliver. Best CVR on vertical traffic.",cvr:"14.2%",u:6},
+ {n:"Long-form → free chapter",d:"Give the first module. Converts the 20-minute viewer who already trusts you.",cvr:"19.6%",u:4},
+ {n:"Calculator → result gate",d:"Show the answer, ask for the email after. Highest raw CVR you have.",cvr:"26.8%",u:3},
+ {n:"X thread → newsletter",d:"Thread ends on the link. Bio backup for the algorithm-suppressed posts.",cvr:"17.3%",u:9},
+ {n:"Application → qualify",d:"Fewer, better leads. Use for anything over $300.",cvr:"2.1%",u:2},
+ {n:"Teardown → paid tripwire",d:"Free audit, paid deep dive. Untested but your best margin.",cvr:"—",u:0},
+ {n:"Launch week — 5 drops",d:"One offer, five creatives, five days. Pre-armed, fires on URL.",cvr:"—",u:1},
+ {n:"Backlog revival",d:"Old video, new link, no re-film. The cheapest lead you will ever buy.",cvr:"9.8%",u:11},
+];
+const BATCHES=[
+ {id:"b1",n:"Sunday desk session",d:"2 Dec 2026",st:"matching",clips:[
+   {n:"Why I stopped trading the open",len:"12:30",plat:"YouTube",o:"o2",st:"matched"},
+   {n:"The 3-strike rule",len:"0:41",plat:"Short",o:"o4",st:"matched"},
+   {n:"My agent writes my hooks now",len:"9:14",plat:"YouTube",o:null,st:"unmatched"},
+   {n:"Position sizing in 40 seconds",len:"0:40",plat:"Short",o:"o4",st:"matched"},
+   {n:"Nobody talks about this drawdown",len:"0:55",plat:"Short",o:null,st:"unmatched"},
+   {n:"Backtest this with me",len:"16:22",plat:"YouTube",o:"o6",st:"matched"},
+   {n:"Read this before you scale up",len:"0:48",plat:"Short",o:null,st:"unmatched"}]},
+ {id:"b2",n:"Agent stack shoot",d:"26 Nov 2026",st:"armed",clips:[
+   {n:"I gave Claude my whole funnel",len:"24:10",plat:"YouTube",o:"o9",st:"armed"},
+   {n:"MCP in 60 seconds",len:"1:00",plat:"Short",o:"o1",st:"armed"},
+   {n:"Agents replace your VA, not you",len:"0:46",plat:"Short",o:"o1",st:"armed"}]},
+ {id:"b3",n:"Psychology block",d:"18 Nov 2026",st:"done",clips:[
+   {n:"I revenge traded $4,000 away",len:"14:02",plat:"YouTube",o:"o2",st:"live"},
+   {n:"Your journal is lying",len:"0:38",plat:"Short",o:"o2",st:"live"},
+   {n:"Stop sizing like a gambler",len:"0:39",plat:"Short",o:"o4",st:"live"},
+   {n:"The tilt checklist",len:"0:52",plat:"Short",o:"o2",st:"live"}]},
+];
+const MCP_TOOLS=[
+ {n:"dead_inventory",d:"Every published video with no working capture link, ranked by what it is costing.",s:"(channel?, min_views?) → [{asset, views, est_monthly_leads, best_offer}]",hot:true},
+ {n:"match_asset",d:"Rank every offer against one video using transcript embedding, audience overlap and your own outcome history.",s:"(asset_id | url | transcript) → [{offer_id, score, why[], expected_rev}]",hot:true},
+ {n:"create_drop",d:"Bind an offer, a creative and a page variant into one armed drop.",s:"(offer_id, asset_id, page_id?, channels[], trigger) → drop",hot:true},
+ {n:"arm_drop",d:"Hold a drop until its URL resolves, then fire every channel at once.",s:"(drop_id, trigger:'url_resolve'|'time'|'manual') → drop"},
+ {n:"list_offers",d:"Every offer with status, price, earnings-per-lead and page coverage.",s:"(status?) → [offer]"},
+ {n:"create_offer",d:"Create an offer from a description. Drafts the page copy too.",s:"(name, price, audience[], description) → offer"},
+ {n:"list_assets",d:"Your indexed videos, with reach, transcript availability and current pairing.",s:"(platform?, since?, unpaired_only?) → [asset]"},
+ {n:"ingest_asset",d:"Index a video by URL or raw file. Pulls transcript, never stores the bytes.",s:"(url | audio) → asset"},
+ {n:"create_page_variant",d:"Generate a new page version from a prompt, inheriting the winning structure.",s:"(page_id, prompt) → version"},
+ {n:"get_page_performance",d:"Version history with conversion rate and visits per version.",s:"(page_id) → [version]"},
+ {n:"list_leads",d:"Leads with source attribution down to the individual creative.",s:"(offer_id?, since?, limit?) → [lead]"},
+ {n:"export_leads",d:"CSV or JSON. No gate, no plan check, no lock-in.",s:"(offer_id?, format:'csv'|'json') → file"},
+ {n:"sync_destination",d:"Push leads to Kit, beehiiv, Mailchimp or a raw webhook.",s:"(destination, offer_id?) → {synced, failed}"},
+ {n:"create_batch",d:"Open a filming day, drop clips in, get matches back for all of them at once.",s:"(name, clips[]) → batch"},
+];
+const AGFEED=[
+ {ag:"claude-desktop",t:"2m",ic:"⚡",x:"Created drop — <b>Risk Calculator</b> × <i>“The 3-strike rule”</i>, armed on URL resolve"},
+ {ag:"claude-desktop",t:"3m",ic:"◆",x:"Ran <code>match_asset</code> on 3 unmatched clips from <b>Sunday desk session</b>"},
+ {ag:"cursor",t:"41m",ic:"▤",x:"Generated page variant v4 for <b>Psychology Course — sales</b>"},
+ {ag:"claude-code",t:"2h",ic:"↯",x:"Exported 1,204 leads to JSON and pushed to your webhook"},
+ {ag:"claude-desktop",t:"5h",ic:"◫",x:"Pulled <code>dead_inventory</code> — flagged 12 videos over 50k views with no link"},
+ {ag:"zapier",t:"8h",ic:"⚙",x:"Synced 38 new leads to <b>Kit</b>"},
+ {ag:"claude-desktop",t:"1d",ic:"◉",x:"Created offer <b>Agent Ops Bootcamp</b> and drafted its landing page"},
+];
+const CHANNELS=[
+ {n:"YouTube",d:"@dumbmoneytrader · 61 videos indexed",st:"live",sub:"Transcripts via captions API — free"},
+ {n:"YouTube Shorts",d:"58 shorts indexed",st:"live",sub:"Transcripts via captions API — free"},
+ {n:"X",d:"@dumbmoneytrader · 28 posts indexed",st:"live",sub:"Text only, no transcript needed"},
+ {n:"TikTok",d:"not connected",st:"off",sub:"Whisper at ~$0.006/min"},
+ {n:"Instagram",d:"not connected",st:"off",sub:"Whisper at ~$0.006/min"},
+];
+const STORE=[
+ ["Platform ID + URL","~80 bytes","yes"],["Title, description, tags","~400 bytes","yes"],
+ ["Thumbnail URL","~90 bytes","yes"],["Transcript text","~12 KB","yes"],
+ ["Embedding vector","~6 KB","yes"],["View / like / retention stats","~200 bytes","yes"],
+ ["The video file itself","—","no"],
+];
+
+/* ============================================================
+   BACK CATALOGUE — 147 lifetime videos for the dead-inventory audit.
+   Deterministic PRNG so every reload tells the same story.
+   ============================================================ */
+const BACKLOG=(function(){
+  let s=20261203; const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};
+  const out=[]; const plats=["YouTube","Short","Short","X","YouTube","Short"];
+  for(let i=0;i<147;i++){
+    const plat=plats[Math.floor(rnd()*plats.length)];
+    const base=plat==="Short"?9000:plat==="X"?4000:7000;
+    const views=Math.round(base*(0.3+rnd()*rnd()*14));
+    out.push({i,plat,views,cov:"dead"});
+  }
+  // the 13 named recent assets are real rows — overwrite the tail
+  ASSETS.forEach((a,k)=>{ out[146-k].views=a.reach; out[146-k].plat=a.plat; out[146-k].ref=a.id; });
+  // live coverage = assets that currently sit in a capturing drop
+  const capturing=new Set(DROPS.filter(d=>d.st==="capturing").map(d=>d.a));
+  out.forEach(r=>{ if(r.ref&&capturing.has(r.ref)) r.cov="cov"; });
+  // a handful of historic links that have since gone dead
+  [9,23,41,58,77,94,118].forEach(i=>out[i].cov="part");
+  return out;
+})();
+const LIFETIME_VIEWS=BACKLOG.reduce((s,r)=>s+r.views,0);
+const COVERED=BACKLOG.filter(r=>r.cov==="cov").length;
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+(function(){const mx=Math.max(...ASSETS.map(a=>a.reach));
+  ASSETS.forEach(a=>{a.reachN=Math.sqrt(a.reach/mx);});})();
+
+const offer=id=>OFFERS.find(o=>o.id===id);
+const asset=id=>ASSETS.find(a=>a.id===id);
+const page=id=>PAGES.find(p=>p.id===id);
+const pagesFor=o=>PAGES.filter(p=>p.o===o);
+const winner=p=>p.v.find(v=>v.win)||p.v[0];
+const tried=()=>new Set(DROPS.map(d=>d.o+"|"+d.a));
+
+function fit(o,a){
+  const O=offer(o),A=asset(a);
+  const shared=O.aud.filter(x=>A.aud.includes(x));
+  const overlap=shared.length/Math.max(O.aud.length,A.aud.length);
+  const ready=O.st==="live"?1:O.st==="built"?.8:.45;
+  return {score:Math.round(55*overlap+28*A.reachN+17*ready),shared};
+}
+const CTR={YouTube:.006,Short:.002,X:.0035};
+function expect(o,a){
+  const O=offer(o),A=asset(a),f=fit(o,a).score;
+  const pg=pagesFor(o).map(winner).filter(v=>v.cvr!=null).sort((x,y)=>y.cvr-x.cvr)[0];
+  const cvr=(pg?pg.cvr:7)/100;
+  const mult=Math.max(.4,Math.min(1.4,f/70));
+  const leads=A.reach*(CTR[A.plat]||.003)*cvr*mult;
+  return {fit:f,leads:Math.round(leads),rev:Math.round(leads*O.epl),reach:A.reach};
+}
+function why(o,a){
+  const F=fit(o,a),A=asset(a),O=offer(o),out=[];
+  if(F.shared.length) out.push(F.shared.join(" + ")+" overlap");
+  if(A.reach>200000) out.push(fmt(A.reach)+" reach");
+  else if(A.reach>80000) out.push(fmt(A.reach)+" views");
+  const pg=pagesFor(o).map(winner).filter(v=>v.cvr!=null).sort((x,y)=>y.cvr-x.cvr)[0];
+  if(pg) out.push(pg.cvr+"% page already proven");
+  else out.push("page untested");
+  if(O.epl>8) out.push("$"+O.epl.toFixed(2)+"/lead");
+  if(O.st!=="live") out.push(O.st==="built"?"built, never promoted":"idea stage");
+  return out.slice(0,4);
+}
+function allPairs(){
+  const T=tried(),out=[];
+  OFFERS.forEach(o=>ASSETS.forEach(a=>{
+    if(T.has(o.id+"|"+a.id))return;
+    const e=expect(o.id,a.id);
+    out.push({o:o.id,a:a.id,...e});
+  }));
+  return out;
+}
+const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":n>=1e3?(n/1e3).toFixed(n>=1e5?0:1)+"k":""+n;
+const usd=n=>"$"+n.toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el=id=>document.getElementById(id);
+const PLAT={YouTube:"Long-form",Short:"Shorts",X:"X post"};
+
+/* ---- state ---- */
+let view="opp", oppF="all", oppS="rev", oppMode="plan", range=30;
+let mMetric="rev", mPlat="all", mOnly="all";
+let pairO=null, pairA=null, selPage="p1";
+
+/* ---- toast ---- */
+function toast(msg){
+  const t=document.createElement("div");t.className="toast";
+  t.innerHTML='<span class="dot" style="width:6px;height:6px;border-radius:50%"></span><span>'+msg+'</span>';
+  el("toasts").appendChild(t);
+  setTimeout(()=>{t.style.transition="opacity .25s,transform .25s";t.style.opacity=0;
+    t.style.transform="translateX(18px)";setTimeout(()=>t.remove(),260);},3400);
+}
+
+/* ---- download (artifact capability, with local fallback) ---- */
+let dlCap=null;
+if(window.claude&&typeof claude.use==="function"){
+  claude.use("downloads").then(c=>{dlCap=c;}).catch(()=>{dlCap=null;});
+}
+function download(name,text,mime){
+  if(dlCap&&typeof dlCap.save==="function"){
+    dlCap.save({filename:name,data:text})
+      .then(()=>toast("Saved <b>"+name+"</b>"))
+      .catch(e=>toast("Export cancelled"));
+    return;
+  }
+  const b=new Blob([text],{type:mime||"text/plain"}),u=URL.createObjectURL(b);
+  const a=document.createElement("a");a.href=u;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1200);
+  toast("Exported <b>"+name+"</b>");
+}
+
+/* ============================================================
+   RENDER — DEAD INVENTORY
+   ============================================================ */
+function renderAudit(){
+  el("a-vids").textContent=BACKLOG.length;
+  el("a-views").textContent=fmt(LIFETIME_VIEWS);
+  el("a-cov").innerHTML=COVERED+' <em>of '+BACKLOG.length+'</em>';
+
+  const pairs=allPairs().sort((x,y)=>y.rev-x.rev);
+  const top=greedy(pairs,3);
+  const topAssets=new Set(top.map(p=>p.a));
+
+  el("a-waffle").innerHTML=BACKLOG.map((r,i)=>{
+    const pick=r.ref&&topAssets.has(r.ref);
+    return '<i class="'+(pick?"pick":r.cov)+'" data-i="'+i+'"></i>';
+  }).join("");
+  el("a-waffle").onmouseover=e=>{
+    const i=e.target.dataset&&e.target.dataset.i; if(i==null)return;
+    const r=BACKLOG[+i];
+    const nm=r.ref?asset(r.ref).n:"Untitled "+PLAT[r.plat].toLowerCase()+" · "+(147-+i)+" back";
+    const state=r.cov==="cov"?"capturing now":r.cov==="part"?"link went dead":"never had a link";
+    el("a-hover").innerHTML=esc(nm)+' · '+fmt(r.views)+' views · <b style="color:var(--ink)">'+state+'</b>';
+  };
+  el("a-waffle").onmouseleave=()=>{el("a-hover").textContent="hover a square";};
+
+  const monthly=pairs.slice(0,20).reduce((s,p)=>s+p.rev,0);
+  const monthlyLeads=pairs.slice(0,20).reduce((s,p)=>s+p.leads,0);
+  el("a-money").textContent=usd(monthly);
+  el("a-moneysub").innerHTML="≈ <b style='color:var(--ink)'>"+monthlyLeads+" leads/mo</b> across your 20 best untried pairings";
+
+  const byPlat={};
+  pairs.slice(0,20).forEach(p=>{const k=PLAT[asset(p.a).plat];byPlat[k]=(byPlat[k]||0)+p.rev;});
+  const mxv=Math.max(...Object.values(byPlat));
+  el("a-break").innerHTML=Object.entries(byPlat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">'+
+    '<span style="font-size:12px;width:76px;color:var(--sub)">'+k+'</span>'+
+    '<u style="flex:1;display:block;height:5px;border-radius:3px;background:var(--seq-0);overflow:hidden">'+
+    '<i style="display:block;height:100%;width:'+(v/mxv*100)+'%;background:linear-gradient(90deg,var(--deep),var(--violet))"></i></u>'+
+    '<b class="num" style="width:58px;text-align:right">'+usd(v)+'</b></div>').join("");
+
+  el("a-top").innerHTML=top.map((p,i)=>miniRow(p,i)).join("");
+  bindOppRows(el("a-top"));
+
+  /* per-channel coverage */
+  const ch={};
+  BACKLOG.forEach(r=>{const k=PLAT[r.plat];(ch[k]=ch[k]||{t:0,c:0,v:0});ch[k].t++;
+    if(r.cov==="cov")ch[k].c++; ch[k].v+=r.views;});
+  el("a-chan").innerHTML=Object.entries(ch).sort((a,b)=>b[1].v-a[1].v).map(([k,v])=>{
+    const pct=v.c/v.t*100;
+    return '<div style="display:flex;align-items:center;gap:12px;margin-bottom:11px">'+
+      '<span style="font-size:12.3px;width:92px;white-space:nowrap">'+k+'</span>'+
+      '<span class="num" style="width:74px;color:var(--faint);white-space:nowrap">'+v.t+' videos</span>'+
+      '<u class="cbar" style="flex:1;min-width:46px;display:block;height:6px;border-radius:3px;background:var(--seq-0);overflow:hidden">'+
+      '<i style="display:block;height:100%;width:'+Math.max(pct,1.2)+'%;background:var(--violet)"></i></u>'+
+      '<span class="num" style="width:134px;text-align:right;white-space:nowrap;color:'+(pct<10?"var(--bad)":"var(--sub)")+'">'+
+      v.c+' linked · '+pct.toFixed(1)+'%</span>'+
+      '<span class="num" style="width:58px;text-align:right;color:var(--faint)">'+fmt(v.v)+'</span></div>';
+  }).join("");
+
+  /* payoff projection */
+  const now=LEADS_14.slice(7).reduce((a,b)=>a+b,0)*4.34;
+  const after=now+monthlyLeads;
+  el("pj-now").textContent=Math.round(now).toLocaleString();
+  el("pj-aft").textContent=Math.round(after).toLocaleString();
+  el("pj-pct").textContent="+"+Math.round(monthlyLeads/now*100)+"%";
+  const months=[1,3,6,12], SEG=21, cap=Math.round(after*12);
+  el("pj-bars").innerHTML=months.map(m=>{
+    const n=Math.round(now*m), a=Math.round(after*m);
+    const nF=Math.max(1,Math.round(n/cap*SEG)), aF=Math.max(nF+1,Math.round(a/cap*SEG));
+    let u="";
+    for(let k=0;k<SEG;k++) u+='<u class="'+(k<nF?"f":k<aF?"t":"")+'"></u>';
+    return '<div class="dbar" title="month '+m+' · today '+n.toLocaleString()+
+      ' leads · after '+a.toLocaleString()+'">'+u+'</div>';
+  }).join("");
+}
+function greedy(pairs,n){
+  const uo=new Set(),ua=new Set(),out=[];
+  for(const p of pairs){ if(out.length>=n)break;
+    if(uo.has(p.o)||ua.has(p.a))continue; uo.add(p.o);ua.add(p.a);out.push(p);}
+  return out;
+}
+
+/* ============================================================
+   RENDER — OPPORTUNITIES
+   ============================================================ */
+function oppRow(p,i,compact){
+  const O=offer(p.o),A=asset(p.a);
+  return '<div class="opp'+(i===0?" lead":"")+'" data-o="'+p.o+'" data-a="'+p.a+'">'+
+   '<div class="rank">'+(i+1)+'</div>'+
+   '<div><div class="pair">'+
+     '<span class="a"><span class="tag">'+PLAT[A.plat]+'</span><span class="nm">'+esc(A.n)+'</span></span>'+
+     '<svg class="arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+
+     '<span class="o"><span class="nm">'+esc(O.n)+'</span><span class="tag '+O.st+'"><span class="dot"></span>'+O.st+'</span></span>'+
+   '</div><div class="why">'+why(p.o,p.a).map(w=>'<em>'+esc(w)+'</em>').join("")+'</div></div>'+
+   '<div class="oppright">'+
+     '<div class="fitbar"><u><i style="width:'+p.fit+'%"></i></u><span>fit '+p.fit+'</span></div>'+
+     '<div class="money"><b>'+usd(p.rev)+'</b><span>'+p.leads+' leads / mo</span></div>'+
+   '</div></div>';
+}
+/* narrow sidebar variant — stacks instead of colliding */
+function miniRow(p,i){
+  const O=offer(p.o),A=asset(p.a);
+  return '<div class="mini'+(i===0?" lead":"")+'" data-o="'+p.o+'" data-a="'+p.a+'">'+
+   '<div class="mh"><span class="rank">'+(i+1)+'</span><span class="tag">'+PLAT[A.plat]+'</span>'+
+   '<span class="spacer"></span><b class="num">'+usd(p.rev)+'</b></div>'+
+   '<div class="mn">'+esc(A.n)+'</div>'+
+   '<div class="mo"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12l7 7 7-7"/></svg>'+
+     esc(O.n)+'<span class="tag '+O.st+'"><span class="dot"></span>'+O.st+'</span></div>'+
+   '<div class="why">'+why(p.o,p.a).slice(0,3).map(w=>'<em>'+esc(w)+'</em>').join("")+
+     '<em style="color:var(--sub)">'+p.leads+' leads / mo</em></div></div>';
+}
+function bindOppRows(root){
+  root.querySelectorAll(".opp,.mini").forEach(r=>r.onclick=()=>{
+    pairO=r.dataset.o; pairA=r.dataset.a; renderTray(); openDrop();
+  });
+}
+/* A raw ranking repeats your best offer 9 times. You cannot promote one
+   offer on nine consecutive videos, so the default view spreads the plan:
+   each creative appears once, each offer at most twice. */
+function diversify(pairs,maxPerOffer){
+  const usedA=new Set(), perO={}, out=[], rest=[];
+  for(const p of pairs){
+    if(usedA.has(p.a)||(perO[p.o]||0)>=maxPerOffer){rest.push(p);continue;}
+    usedA.add(p.a); perO[p.o]=(perO[p.o]||0)+1; out.push(p);
+  }
+  return out.concat(rest);
+}
+function renderOpp(){
+  let pairs=allPairs();
+  if(oppF!=="all") pairs=pairs.filter(p=>asset(p.a).plat===oppF);
+  pairs.sort((x,y)=>y[oppS]-x[oppS]);
+  const ranked=pairs.slice();
+  if(oppMode==="plan") pairs=diversify(pairs,2);
+  const T=tried();
+  el("o-k1").textContent=pairs.length;
+  const up=ranked.slice(0,20).reduce((s,p)=>s+p.rev,0);
+  el("o-k2").textContent=usd(up);
+  el("o-k2s").textContent=ranked.slice(0,20).reduce((s,p)=>s+p.leads,0)+" leads / mo";
+  const noOffer=ASSETS.filter(a=>![...T].some(k=>k.endsWith("|"+a.id))).length;
+  el("o-k3").textContent=noOffer;
+  el("o-k3s").textContent="of "+ASSETS.length+" indexed creatives";
+  el("o-k4").textContent=OFFERS.filter(o=>![...T].some(k=>k.startsWith(o.id+"|"))).length;
+  el("opplist").innerHTML=pairs.slice(0,24).map((p,i)=>oppRow(p,i)).join("")
+    || '<div class="empty">Nothing untried on this filter. That is a good problem.</div>';
+  bindOppRows(el("opplist"));
+}
+
+/* ============================================================
+   RENDER — BATCHES
+   ============================================================ */
+function renderBatches(){
+  const open=BATCHES.filter(b=>b.st!=="done").length;
+  const un=BATCHES.reduce((s,b)=>s+b.clips.filter(c=>c.st==="unmatched").length,0);
+  const armed=BATCHES.reduce((s,b)=>s+b.clips.filter(c=>c.st==="armed").length,0);
+  el("b-k1").textContent=open; el("b-k2").textContent=un; el("b-k3").textContent=armed;
+  el("b-k4").textContent=(BATCHES.reduce((s,b)=>s+b.clips.length,0)/BATCHES.length).toFixed(1);
+
+  el("batchlist").innerHTML=BATCHES.map(b=>{
+    const un=b.clips.filter(c=>c.st==="unmatched").length;
+    const tagc=b.st==="done"?"gd":b.st==="armed"?"vi":"act";
+    return '<div class="batch"><header>'+
+      '<h3 style="font-size:13px;font-weight:600;letter-spacing:-.012em">'+esc(b.n)+'</h3>'+
+      '<span class="d">'+b.d+' · '+b.clips.length+' clips</span>'+
+      '<div class="spacer" style="flex:1"></div>'+
+      (un?'<span class="tag act">'+un+' need an offer</span>':'')+
+      '<span class="tag '+tagc+'">'+b.st+'</span>'+
+      (un?'<button class="btn sm" data-batch="'+b.id+'">Match all '+un+'</button>':
+          '<button class="btn sm ghost" data-batch="'+b.id+'">Review</button>')+
+      '</header><div class="clips">'+b.clips.map(c=>{
+        const O=c.o?offer(c.o):null;
+        const cls=c.st==="unmatched"?"unmatched":c.st==="armed"?"armed":"";
+        return '<div class="clip '+cls+'"><div class="thumb">'+
+          '<span class="tag" style="background:rgba(8,8,10,.75)">'+PLAT[c.plat]+'</span>'+
+          '<span class="len">'+c.len+'</span></div>'+
+          '<div class="body"><div class="nm">'+esc(c.n)+'</div><div class="mt">'+
+          (O?'<span class="dot" style="background:var(--violet)"></span>'+esc(O.n).slice(0,26)
+             :'<span class="dot" style="background:var(--act)"></span><span style="color:var(--act)">no offer yet</span>')+
+          '<span class="spacer"></span><span>'+c.st+'</span></div></div></div>';
+      }).join("")+'</div></div>';
+  }).join("");
+  el("batchlist").querySelectorAll("[data-batch]").forEach(b=>b.onclick=()=>{
+    const B=BATCHES.find(x=>x.id===b.dataset.batch);
+    const un=B.clips.filter(c=>c.st==="unmatched");
+    if(!un.length){toast("Every clip in <b>"+esc(B.n)+"</b> is already matched");return;}
+    un.forEach(c=>{
+      const best=OFFERS.map(o=>({o:o.id,rev:o.epl*(c.plat==="Short"?420:180)*(o.st==="live"?1:.7)}))
+        .sort((x,y)=>y.rev-x.rev)[0];
+      c.o=best.o; c.st="matched";
+    });
+    toast("Matched <b>"+un.length+" clips</b> in "+esc(B.n)+" — review before arming");
+    renderBatches();
+  });
+}
+
+/* ============================================================
+   RENDER — MATCH BOARD
+   ============================================================ */
+const METRIC={rev:{f:v=>usd(v),l:"expected revenue / mo"},leads:{f:v=>v+"",l:"expected leads / mo"},
+  fit:{f:v=>v+"",l:"fit score"},reach:{f:v=>fmt(v),l:"creative reach"}};
+function metricOf(o,a){const e=expect(o,a);return e[mMetric];}
+function renderMatrix(){
+  let cols=ASSETS.slice();
+  if(mPlat!=="all") cols=cols.filter(a=>a.plat===mPlat);
+  cols.sort((x,y)=>y.reach-x.reach);
+  if(isPhone()) cols=cols.slice(0,10);   /* widest-reach creatives only */
+  const T=tried();
+  const vals=[];
+  OFFERS.forEach(o=>cols.forEach(a=>{
+    if(mOnly==="untried"&&T.has(o.id+"|"+a.id))return;
+    vals.push(metricOf(o.id,a.id));
+  }));
+  const max=Math.max(1,...vals);
+  const buck=v=>Math.min(7,Math.max(0,Math.round((v/max)*7)));
+  const rows=OFFERS.map(o=>({o,tot:cols.reduce((s,a)=>s+metricOf(o.id,a.id),0)}))
+    .sort((x,y)=>y.tot-x.tot);
+
+  let h='<table class="mtx"><thead><tr><th class="rh corner"><span class="lbl">Offer ╲ Creative</span></th>';
+  cols.forEach((a,i)=>h+='<th data-c="'+i+'"><div class="vlab" title="'+esc(a.n)+'">'+esc(a.n)+'</div></th>');
+  h+='</tr></thead><tbody>';
+  rows.forEach(({o},ri)=>{
+    h+='<tr data-r="'+ri+'"><th class="rh"><span class="rowname">'+esc(o.n)+'</span>'+
+       '<span class="rowsub">'+o.px+' · $'+o.epl.toFixed(2)+'/lead</span></th>';
+    cols.forEach((a,ci)=>{
+      const t=T.has(o.id+"|"+a.id);
+      const skip=(mOnly==="untried"&&t);
+      const v=metricOf(o.id,a.id);
+      const b=skip?0:buck(v);
+      h+='<td data-c="'+ci+'"><span class="cell'+(t?" tried":"")+'" data-o="'+o.id+'" data-a="'+a.id+'" '+
+         'data-r="'+ri+'" data-ci="'+ci+'" style="background:var(--seq-'+b+');'+(skip?"opacity:.25":"")+'"></span></td>';
+    });
+    h+='</tr>';
+  });
+  el("mwrap").innerHTML=h+'</tbody></table></div>';
+
+  const mn=el("mnote");
+  if(mn) mn.innerHTML = isPhone()
+    ? "Showing your 10 widest-reach creatives. Tap a cell to pair it."
+    : "● amber corner = already tried &nbsp;·&nbsp; scale is relative to the current view";
+
+  const tip=el("mtip");
+  el("mwrap").querySelectorAll(".cell").forEach(c=>{
+    c.onmouseenter=e=>{
+      const o=c.dataset.o,a=c.dataset.a,E=expect(o,a),A=asset(a),O=offer(o);
+      tip.innerHTML='<div class="tt">'+esc(O.n)+'</div><div class="ts">'+esc(A.n)+'</div>'+
+        '<div class="tr"><span>Expected revenue</span><b style="color:var(--act)">'+usd(E.rev)+' / mo</b></div>'+
+        '<div class="tr"><span>Expected leads</span><b>'+E.leads+'</b></div>'+
+        '<div class="tr"><span>Fit</span><b>'+E.fit+'</b></div>'+
+        '<div class="tr"><span>Reach</span><b>'+fmt(E.reach)+'</b></div>'+
+        '<div class="ts" style="margin-top:7px">'+(tried().has(o+"|"+a)?"● already tried":"never tried — click to pair")+'</div>';
+      tip.classList.add("on");
+      const r=c.getBoundingClientRect();
+      tip.style.left=Math.min(window.innerWidth-282,r.left+r.width+10)+"px";
+      tip.style.top=Math.min(window.innerHeight-170,Math.max(8,r.top-10))+"px";
+      el("mwrap").querySelectorAll("tr").forEach(t=>t.classList.toggle("rhi",t.dataset.r===c.dataset.r));
+      el("mwrap").querySelectorAll("td").forEach(t=>t.classList.toggle("chi",t.dataset.c===c.dataset.ci));
+    };
+    c.onmouseleave=()=>{tip.classList.remove("on");
+      el("mwrap").querySelectorAll(".rhi").forEach(t=>t.classList.remove("rhi"));
+      el("mwrap").querySelectorAll(".chi").forEach(t=>t.classList.remove("chi"));};
+    c.onclick=()=>{pairO=c.dataset.o;pairA=c.dataset.a;renderTray();};
+  });
+}
+
+/* ============================================================
+   RENDER — DROPS
+   ============================================================ */
+const DSTATE={draft:{l:"Draft",c:""},armed:{l:"Armed",c:"vi"},fired:{l:"Fired",c:"gd"},capturing:{l:"Capturing",c:"gd"}};
+function renderDrops(){
+  const by=s=>DROPS.filter(d=>d.st===s);
+  const leads=DROPS.reduce((s,d)=>s+d.leads,0);
+  el("dropkpi").innerHTML=[
+    ["Capturing now",by("capturing").length,"live drops pulling leads"],
+    ["Armed",by("armed").length,"waiting on a URL to resolve"],
+    ["Drafts",by("draft").length,"no channel picked yet"],
+    ["Leads from drops",leads.toLocaleString(),"lifetime, attributed"],
+  ].map(([l,v,s])=>'<div class="panel"><div class="pad"><div class="lbl">'+l+'</div>'+
+    '<div class="fig sm">'+v+'</div><div class="delta"><span>'+s+'</span></div></div></div>').join("");
+
+  el("pipe").innerHTML=["capturing","armed","fired","draft"].map(st=>{
+    const rows=by(st); if(!rows.length)return"";
+    return '<div style="padding:9px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px">'+
+      '<span class="tag '+DSTATE[st].c+'"><span class="dot"></span>'+DSTATE[st].l+'</span>'+
+      '<span class="stamp">'+rows.length+'</span></div>'+
+      rows.map(d=>{
+        const O=offer(d.o),A=asset(d.a),P=page(d.p);
+        return '<div class="opp" data-drop="'+d.id+'"><div class="rank">'+
+          (st==="capturing"?'<span style="color:var(--good)">●</span>':st==="armed"?'<span style="color:var(--violet)">◆</span>':'<span>○</span>')+
+          '</div><div><div class="pair"><span class="nm">'+esc(O.n)+'</span>'+
+          '<svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+
+          '<span class="tag">'+PLAT[A.plat]+'</span><span class="nm" style="font-weight:400;color:var(--sub)">'+esc(A.n)+'</span></div>'+
+          '<div class="why"><em>'+esc(P?P.url:"no page")+'</em>'+d.ch.map(c=>'<em>'+c+'</em>').join("")+
+          '<em>'+d.when+'</em></div></div>'+
+          '<div class="oppright"><div class="money"><b>'+(d.leads||"—")+'</b><span>leads</span></div></div></div>';
+      }).join("");
+  }).join("")||'<div class="empty">No drops yet.</div>';
+  el("pipe").querySelectorAll("[data-drop]").forEach(r=>r.onclick=()=>{
+    const d=DROPS.find(x=>x.id===r.dataset.drop); openDropDetail(d);});
+}
+
+/* ============================================================
+   RENDER — OFFERS
+   ============================================================ */
+function renderOffers(q){
+  q=(q||"").toLowerCase();
+  const T=tried();
+  el("offbody").innerHTML=OFFERS.filter(o=>!q||o.n.toLowerCase().includes(q)).map(o=>{
+    const pgs=pagesFor(o.id), best=pgs.map(winner).filter(v=>v.cvr!=null).sort((a,b)=>b.cvr-a.cvr)[0];
+    const ld=DROPS.filter(d=>d.o===o.id).reduce((s,d)=>s+d.leads,0);
+    return '<tr data-o="'+o.id+'"><td><div class="t-main">'+esc(o.n)+'</div>'+
+      '<div class="t-sub">'+o.px+'</div></td>'+
+      '<td><span class="tag '+o.st+'"><span class="dot"></span>'+o.st+'</span></td>'+
+      '<td><div class="why" style="margin:0">'+o.aud.map(a=>'<em>'+a+'</em>').join("")+'</div></td>'+
+      '<td class="r num">$'+o.epl.toFixed(2)+'</td>'+
+      '<td class="r num">'+pgs.length+'</td>'+
+      '<td class="r num">'+(best?best.cvr+"%":'<span style="color:var(--faint)">never run</span>')+'</td>'+
+      '<td class="r num">'+(ld||'<span style="color:var(--faint)">0</span>')+'</td>'+
+      '<td class="r num" style="color:'+(ld?"var(--act)":"var(--faint)")+'">'+usd(Math.round(ld*o.epl))+'</td></tr>';
+  }).join("")||'<tr><td colspan="8" class="empty">No match.</td></tr>';
+  el("offbody").querySelectorAll("tr[data-o]").forEach(r=>r.onclick=()=>{
+    pairO=r.dataset.o;renderTray();toast("Offer staged — pick a creative");});
+}
+
+/* ============================================================
+   RENDER — PAGES
+   ============================================================ */
+function renderPages(){
+  el("pagelist").innerHTML=PAGES.map(p=>{
+    const w=winner(p),O=offer(p.o);
+    return '<div class="opp'+(p.id===selPage?" lead":"")+'" data-p="'+p.id+'" '+
+      (p.id===selPage?'style="background:var(--raised)"':'')+'>'+
+      '<div class="rank">'+(w.cvr!=null?'<span style="color:var(--act)">●</span>':'○')+'</div>'+
+      '<div><div class="pair"><span class="nm">'+esc(p.n)+'</span></div>'+
+      '<div class="why"><em>'+esc(O.n)+'</em><em class="mono">'+p.url+'</em><em>v'+w.ver+'</em></div></div>'+
+      '<div class="oppright"><div class="money"><b>'+(w.cvr!=null?w.cvr+"%":"—")+'</b>'+
+      '<span>'+(w.visits?fmt(w.visits)+" visits":"no traffic")+'</span></div></div></div>';
+  }).join("");
+  el("pagelist").querySelectorAll("[data-p]").forEach(r=>r.onclick=()=>{selPage=r.dataset.p;renderPages();});
+  renderPageDetail();
+}
+function renderPageDetail(){
+  const p=page(selPage); if(!p){el("pagedetail").innerHTML='<div class="empty">Pick a page.</div>';return;}
+  const O=offer(p.o), best=Math.max(...p.v.map(v=>v.cvr||0));
+  el("pagedetail").innerHTML=
+    '<header><h3>'+esc(p.n)+'</h3><span class="sub mono">'+p.url+'</span>'+
+    '<div class="spacer" style="flex:1"></div><span class="tag '+O.st+'"><span class="dot"></span>'+esc(O.n)+'</span></header>'+
+    '<div class="pad">'+
+    '<div class="grid g3" style="gap:14px;margin-bottom:16px">'+
+      '<div><div class="lbl">Best version</div><div class="fig sm">'+(best?best+'<em>%</em>':'—')+'</div></div>'+
+      '<div><div class="lbl">Versions</div><div class="fig sm">'+p.v.length+'</div></div>'+
+      '<div><div class="lbl">Total visits</div><div class="fig sm">'+fmt(p.v.reduce((s,v)=>s+v.visits,0))+'</div></div>'+
+    '</div>'+
+    '<div class="lbl" style="margin-bottom:9px">Version history</div>'+
+    p.v.map(v=>'<div class="vrow"><span class="vdot'+(v.win?" win":"")+'"></span>'+
+      '<div><div class="t-main">v'+v.ver+' · '+esc(v.note)+'</div>'+
+      '<div class="t-sub">'+v.when+' · '+(v.visits?fmt(v.visits)+" visits":"no traffic yet")+'</div></div>'+
+      '<div class="num" style="font-size:14px;font-weight:600;color:'+(v.win?"var(--act)":"var(--sub)")+'">'+
+      (v.cvr!=null?v.cvr+"%":"—")+'</div></div>').join("")+
+    '<div class="field" style="margin-top:16px"><label>Generate the next version</label>'+
+    '<textarea id="pgprompt" placeholder="e.g. Cut the headline, move the email field above the fold, keep the result card from v3"></textarea></div>'+
+    '<div style="display:flex;gap:8px"><button class="btn" id="pggen">Generate v'+(p.v[0].ver+1)+'</button>'+
+    '<button class="btn ghost" id="pgclone">Clone to another offer</button></div></div>';
+  el("pggen").onclick=()=>{
+    const t=el("pgprompt").value.trim();
+    if(!t){toast("Describe the change first");return;}
+    p.v.unshift({ver:p.v[0].ver+1,cvr:null,visits:0,when:"just now",note:t.slice(0,58)});
+    toast("v"+p.v[0].ver+" generated — drive traffic to score it");renderPages();
+  };
+  el("pgclone").onclick=()=>toast("Clone flow — pick a target offer");
+}
+
+/* ============================================================
+   RENDER — LEADS
+   ============================================================ */
+const LEADS_14=[38,42,37,46,40,45,39,38,44,41,52,47,58,56];
+function renderLeads(){
+  const wk=LEADS_14.slice(7).reduce((a,b)=>a+b,0), prev=LEADS_14.slice(0,7).reduce((a,b)=>a+b,0);
+  const total=2418, synced=SYNC.reduce((s,x)=>s+x.out,0);
+  const d=Math.round((wk-prev)/prev*100);
+  el("leadkpi").innerHTML=[
+    ["Leads · 7 days",wk,'<b class="'+(d>=0?"up":"dn")+'">'+(d>=0?"▲":"▼")+" "+Math.abs(d)+'%</b><span>vs prior 7</span>'],
+    ["Total captured",total.toLocaleString(),'<span>across '+OFFERS.filter(o=>o.st==="live").length+' live offers</span>'],
+    ["Synced out",synced.toLocaleString(),'<span>to your own destinations</span>'],
+    ["Best source","Shorts",'<span>'+Math.round(wk*.47)+' of the last '+wk+'</span>'],
+  ].map(([l,v,s])=>'<div class="panel"><div class="pad"><div class="lbl">'+l+'</div>'+
+    '<div class="fig sm">'+v+'</div><div class="delta">'+s+'</div></div></div>').join("");
+
+  el("leadbody").innerHTML="";
+  renderLeadRows("");
+  el("sync").innerHTML=SYNC.map(s=>
+    '<div class="opp" style="cursor:default"><div class="rank">'+
+    (s.st==="live"?'<span style="color:var(--good)">●</span>':'<span style="color:var(--faint)">○</span>')+'</div>'+
+    '<div><div class="pair"><span class="nm">'+s.n+'</span>'+
+    (s.st==="live"?'<span class="tag gd">syncing</span>':'<span class="tag">off</span>')+'</div>'+
+    '<div class="why"><em>'+esc(s.d)+'</em></div></div>'+
+    '<div class="oppright"><div class="money"><b>'+(s.out?s.out.toLocaleString():"—")+'</b><span>sent</span></div></div></div>').join("")+
+    '<div class="pad" style="border-top:1px solid var(--line);font-size:11.6px;color:var(--sub);line-height:1.65">'+
+    'Export is never gated. Your list is yours on every plan, including free — '+
+    'that is the whole point of the attribution layer sitting <i>above</i> your email tool, not replacing it.</div>';
+}
+function renderLeadRows(q){
+  q=(q||"").toLowerCase();
+  el("leadbody").innerHTML=LEADS.filter(l=>!q||l.e.includes(q)||offer(l.o).n.toLowerCase().includes(q)).map(l=>
+    '<tr><td class="mono">'+esc(l.e)+'</td><td>'+esc(offer(l.o).n)+'</td>'+
+    '<td class="mono" style="color:var(--sub)">'+esc(l.src)+'</td>'+
+    '<td>'+(l.sync==="pending"?'<span class="tag">pending</span>':'<span class="tag gd">'+l.sync+'</span>')+'</td>'+
+    '<td class="r num" style="color:var(--faint)">'+l.t+'</td></tr>').join("")
+    ||'<tr><td colspan="5" class="empty">No match.</td></tr>';
+}
+
+/* ============================================================
+   RENDER — AGENTS & API
+   ============================================================ */
+function renderAgents(){
+  el("ag-k1").textContent="1,847";
+  const n=DROPS.filter(d=>["armed","draft"].includes(d.st)).length+6;
+  el("ag-k2").textContent=n;
+  el("ag-k2s").textContent="of "+DROPS.length+" total drops";
+  el("ag-k3").textContent="3";
+  el("tools").innerHTML=MCP_TOOLS.map(t=>
+    '<div class="tool"><div><code>'+t.n+'</code>'+(t.hot?' <span class="tag act">core</span>':'')+
+    '<div class="d">'+esc(t.d)+'</div><div class="sig">'+esc(t.s)+'</div></div>'+
+    '<button class="btn sm ghost" data-tool="'+t.n+'">Try</button></div>').join("");
+  el("tools").querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{
+    const t=MCP_TOOLS.find(x=>x.n===b.dataset.tool);
+    toast("<code style=\"font-family:var(--m);color:var(--violet)\">"+t.n+"</code> → opens in your agent, not here");
+  });
+  el("mcpsnip").innerHTML=
+    '<span class="c">// ~/.claude/mcp.json</span>\n'+
+    '{\n  <span class="k">"offerdeck"</span>: {\n'+
+    '    <span class="k">"command"</span>: <span class="s">"npx"</span>,\n'+
+    '    <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"@offerdeck/mcp"</span>],\n'+
+    '    <span class="k">"env"</span>: { <span class="k">"OFFERDECK_KEY"</span>: <span class="s">"od_live_••••••••"</span> }\n'+
+    '  }\n}\n\n'+
+    '<span class="c">// then, in any agent:</span>\n'+
+    '<span class="p">&gt;</span> <span class="g">find the best offer for my last 5 videos and arm the drops</span>';
+  el("agfeed").innerHTML=AGFEED.map(f=>
+    '<div class="fe"><span class="ic" style="color:var(--violet)">'+f.ic+'</span>'+
+    '<div><div>'+f.x+'</div><div class="ag">'+f.ag+'</div></div><time>'+f.t+'</time></div>').join("");
+  el("copymcp").onclick=()=>{
+    const cfg='{\n  "offerdeck": {\n    "command": "npx",\n    "args": ["-y", "@offerdeck/mcp"],\n    "env": { "OFFERDECK_KEY": "od_live_xxxxxxxx" }\n  }\n}';
+    if(navigator.clipboard)navigator.clipboard.writeText(cfg).then(()=>toast("MCP config copied")).catch(()=>toast("Copy blocked here"));
+    else toast("Copy blocked here");
+  };
+  el("newkey").onclick=()=>toast("Key <b class='mono'>od_live_"+Math.random().toString(36).slice(2,10)+"</b> created");
+}
+
+/* ============================================================
+   RENDER — TEMPLATES / CHANNELS
+   ============================================================ */
+function renderTemplates(){
+  el("pins").innerHTML=TEMPLATES.map(t=>
+    '<div class="panel" style="background:var(--raised)"><div class="pad">'+
+    '<div style="display:flex;align-items:flex-start;gap:9px"><div style="flex:1">'+
+    '<div class="t-main" style="font-size:13px">'+esc(t.n)+'</div>'+
+    '<div class="t-sub" style="line-height:1.6;margin-top:6px">'+esc(t.d)+'</div></div></div>'+
+    '<div style="display:flex;align-items:center;gap:9px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)">'+
+    '<span class="num" style="font-size:14px;font-weight:600;color:'+(t.cvr==="—"?"var(--faint)":"var(--act)")+'">'+t.cvr+'</span>'+
+    '<span class="stamp">'+(t.u?"used "+t.u+"×":"never used")+'</span>'+
+    '<div class="spacer" style="flex:1"></div><button class="btn sm ghost">Use</button></div></div></div>').join("");
+  el("pins").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>toast("Applied <b>"+esc(TEMPLATES[i].n)+"</b> — pick an offer"));
+}
+function renderChannels(){
+  el("chans").innerHTML=CHANNELS.map(c=>
+    '<div class="opp" style="cursor:default"><div class="rank">'+
+    (c.st==="live"?'<span style="color:var(--good)">●</span>':'<span style="color:var(--faint)">○</span>')+'</div>'+
+    '<div><div class="pair"><span class="nm">'+c.n+'</span>'+
+    (c.st==="live"?'<span class="tag gd">connected</span>':'<span class="tag">not connected</span>')+'</div>'+
+    '<div class="why"><em>'+esc(c.d)+'</em><em>'+esc(c.sub)+'</em></div></div>'+
+    '<div class="oppright">'+(c.st==="live"?'':'<button class="btn sm">Connect</button>')+'</div></div>').join("");
+  el("chans").querySelectorAll("button").forEach(b=>b.onclick=e=>{e.stopPropagation();toast("OAuth flow — read-only scope")});
+  el("storetbl").innerHTML=STORE.map(([k,v,y])=>
+    '<tr><td>'+esc(k)+'</td><td class="r num" style="color:var(--sub)">'+v+'</td>'+
+    '<td class="r">'+(y==="yes"?'<span class="tag gd">stored</span>':'<span class="tag bd">never</span>')+'</td></tr>').join("");
+}
+
+/* ============================================================
+   PAIRING TRAY
+   ============================================================ */
+function renderTray(){
+  const so=el("slot-o"),sa=el("slot-a"),tray=el("tray");
+  so.className="slot"+(pairO?" full":"");
+  so.innerHTML='<span class="lbl">Offer</span><span class="nm"'+(pairO?'':' style="color:var(--faint)"')+'>'+
+    (pairO?esc(offer(pairO).n):"pick one")+'</span>'+
+    (pairO?'<button data-clr="o"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12"/></svg></button>':'');
+  sa.className="slot"+(pairA?" full":"");
+  sa.innerHTML='<span class="lbl">Creative</span><span class="nm"'+(pairA?'':' style="color:var(--faint)"')+'>'+
+    (pairA?esc(asset(pairA).n):"pick one")+'</span>'+
+    (pairA?'<button data-clr="a"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12"/></svg></button>':'');
+  el("trayexp").innerHTML = (pairO&&pairA)
+    ? (()=>{const e=expect(pairO,pairA);
+        return '<b style="color:var(--act);font-family:var(--m);font-size:14px">'+usd(e.rev)+'</b>'+
+          '<span style="color:var(--faint)"> / mo · '+e.leads+' leads · fit '+e.fit+'</span>';})()
+    : '<span style="color:var(--faint)">pick both to see the forecast</span>';
+  const on=!!(pairO||pairA);
+  tray.classList.toggle("on",on);
+  el("scroll").classList.toggle("tray-open",on);
+  document.body.classList.toggle("tray-up",on);
+  tray.querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.clr==="o")pairO=null;else pairA=null;renderTray();});
+}
+el("traycancel").onclick=()=>{pairO=pairA=null;renderTray();};
+el("traygo").onclick=()=>{ if(!pairO||!pairA){toast("Pick an offer and a creative");return;} openDrop(); };
+
+/* ============================================================
+   DRAWER
+   ============================================================ */
+function openDrawer(title,body,foot){
+  el("dtitle").innerHTML=title; el("dbody").innerHTML=body; el("dfoot").innerHTML=foot||"";
+  el("drawer").classList.add("on"); el("drawer").setAttribute("aria-hidden","false");
+  el("scrim").classList.add("on");
+}
+function closeDrawer(){el("drawer").classList.remove("on");
+  el("drawer").setAttribute("aria-hidden","true");el("scrim").classList.remove("on");}
+el("dclose").onclick=closeDrawer; el("scrim").onclick=closeDrawer;
+
+function openDrop(){
+  if(!pairO||!pairA){toast("Pick an offer and a creative first");return;}
+  const O=offer(pairO),A=asset(pairA),E=expect(pairO,pairA),pgs=pagesFor(pairO);
+  const best=pgs.map(p=>({p,w:winner(p)})).sort((x,y)=>(y.w.cvr||0)-(x.w.cvr||0))[0];
+  openDrawer("New drop",
+    '<div class="grid g3" style="gap:14px;margin-bottom:18px">'+
+      '<div><div class="lbl">Expected revenue</div><div class="fig sm" style="color:var(--act)">'+usd(E.rev)+'</div>'+
+        '<div class="delta"><span>per month</span></div></div>'+
+      '<div><div class="lbl">Expected leads</div><div class="fig sm">'+E.leads+'</div>'+
+        '<div class="delta"><span>'+fmt(E.reach)+' reach</span></div></div>'+
+      '<div><div class="lbl">Fit</div><div class="fig sm">'+E.fit+'</div>'+
+        '<div class="delta"><span>'+why(pairO,pairA)[0]+'</span></div></div>'+
+    '</div>'+
+    '<div class="field"><label>Offer</label><div class="step"><span class="idx">◉</span>'+
+      '<div><div class="t-main">'+esc(O.n)+'</div><div class="t-sub">'+O.px+' · $'+O.epl.toFixed(2)+' per lead</div></div></div></div>'+
+    '<div class="field"><label>Creative</label><div class="step"><span class="idx">▶</span>'+
+      '<div><div class="t-main">'+esc(A.n)+'</div><div class="t-sub">'+PLAT[A.plat]+' · '+fmt(A.reach)+' reach · '+A.len+'</div></div></div></div>'+
+    '<div class="field"><label>Page</label><select id="dp">'+
+      pgs.map(p=>{const w=winner(p);return '<option value="'+p.id+'"'+(best&&p.id===best.p.id?" selected":"")+'>'+
+        esc(p.n)+' — v'+w.ver+(w.cvr!=null?" · "+w.cvr+"%":" · untested")+'</option>';}).join("")+
+      '<option value="new">+ Generate a new variant for this creative</option></select></div>'+
+    '<div class="field"><label>Channels</label>'+
+      '<div style="display:flex;gap:7px;flex-wrap:wrap">'+
+      ["X post","YouTube description","Bio link","Email broadcast","Pinned comment"].map((c,i)=>
+        '<label class="tag" style="cursor:pointer;padding:6px 10px"><input type="checkbox" '+(i<2?"checked":"")+
+        ' style="margin-right:6px;accent-color:var(--act)">'+c+'</label>').join("")+'</div></div>'+
+    '<div class="field"><label>Trigger</label>'+
+      '<div class="step now"><span class="idx">⚡</span><div><div class="t-main">Fire when the URL resolves</div>'+
+      '<div class="t-sub">X will not let you schedule a post with a link that does not exist yet. '+
+      'Offerdeck watches for the video to go live, then fires every channel at once.</div></div></div></div>',
+    '<button class="btn" id="dgo">Arm this drop</button>'+
+    '<button class="btn ghost" id="dcancel">Cancel</button>'+
+    '<div class="spacer" style="flex:1"></div>'+
+    '<span class="stamp">'+usd(E.rev)+' / mo forecast</span>');
+  el("dcancel").onclick=closeDrawer;
+  el("dgo").onclick=()=>{
+    const pv=el("dp").value;
+    DROPS.unshift({id:"d"+(DROPS.length+1),o:pairO,a:pairA,p:pv==="new"?(best?best.p.id:null):pv,
+      st:"armed",ch:["X","YouTube"],leads:0,when:"waiting on URL"});
+    toast("Armed — <b>"+esc(O.n)+"</b> fires when the video goes live");
+    pairO=pairA=null; renderTray(); closeDrawer(); renderAll();
+  };
+}
+function openDropDetail(d){
+  const O=offer(d.o),A=asset(d.a),P=page(d.p),w=P?winner(P):null;
+  openDrawer(esc(O.n),
+    '<div class="grid g3" style="gap:14px;margin-bottom:18px">'+
+      '<div><div class="lbl">Leads</div><div class="fig sm">'+(d.leads||"—")+'</div></div>'+
+      '<div><div class="lbl">Revenue</div><div class="fig sm" style="color:var(--act)">'+usd(Math.round(d.leads*O.epl))+'</div></div>'+
+      '<div><div class="lbl">Status</div><div class="fig sm" style="font-size:16px;padding-top:4px">'+DSTATE[d.st].l+'</div></div>'+
+    '</div>'+
+    '<div class="field"><label>Creative</label><div class="step"><span class="idx">▶</span>'+
+      '<div><div class="t-main">'+esc(A.n)+'</div><div class="t-sub">'+PLAT[A.plat]+' · '+fmt(A.reach)+' reach</div></div></div></div>'+
+    (P?'<div class="field"><label>Page</label><div class="step"><span class="idx">▤</span>'+
+      '<div><div class="t-main">'+esc(P.n)+' <span class="mono" style="color:var(--faint)">'+P.url+'</span></div>'+
+      '<div class="t-sub">v'+w.ver+' · '+(w.cvr!=null?w.cvr+"% · "+fmt(w.visits)+" visits":"no traffic")+'</div></div></div></div>':'')+
+    '<div class="field"><label>Channels</label><div style="display:flex;gap:7px;flex-wrap:wrap">'+
+      d.ch.map(c=>'<span class="tag vi">'+c+'</span>').join("")+'</div></div>',
+    '<button class="btn ghost" id="dcancel">Close</button>');
+  el("dcancel").onclick=closeDrawer;
+}
+
+/* ============================================================
+   ROUTING
+   ============================================================ */
+const TITLES={audit:"Dead inventory",opp:"Opportunities",batches:"Batches",board:"Match board",
+  drops:"Drops",offers:"Offers",pages:"Pages",leads:"Leads",agents:"Agents & API",
+  templates:"Templates",settings:"Channels"};
+function go(v){
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="view-"+v));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  el("crumb").textContent=TITLES[v]||v;
+  el("scroll").scrollTop=0;
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  closeRail();
+  renderAll();
+}
+
+/* ---------- mobile chrome ---------- */
+function openRail(){document.body.classList.add("nav-open");el("railscrim").classList.add("on");}
+function closeRail(){document.body.classList.remove("nav-open");el("railscrim").classList.remove("on");}
+el("burger").onclick=()=>document.body.classList.contains("nav-open")?closeRail():openRail();
+el("railscrim").onclick=closeRail;
+document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.m){openRail();return;}
+  go(b.dataset.v);
+});
+const isPhone=()=>window.matchMedia("(max-width:640px)").matches;
+document.querySelectorAll("#nav a").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.v);});
+
+/* ============================================================
+   COMMAND PALETTE
+   ============================================================ */
+function palItems(){
+  const out=Object.entries(TITLES).map(([k,v])=>({g:"Go to",n:v,act:()=>go(k)}));
+  OFFERS.forEach(o=>out.push({g:"Offer",n:o.n,act:()=>{pairO=o.id;renderTray();go("board");}}));
+  ASSETS.forEach(a=>out.push({g:"Creative",n:a.n,act:()=>{pairA=a.id;renderTray();go("board");}}));
+  MCP_TOOLS.forEach(t=>out.push({g:"MCP tool",n:t.n,act:()=>go("agents")}));
+  return out;
+}
+let palSel=0,palRows=[];
+function renderPal(q){
+  q=(q||"").toLowerCase();
+  palRows=palItems().filter(i=>!q||i.n.toLowerCase().includes(q)).slice(0,30);
+  palSel=0;
+  el("palist").innerHTML=palRows.map((i,k)=>'<div class="palrow'+(k===0?" on":"")+'" data-k="'+k+'">'+
+    '<span class="g">'+i.g+'</span><span>'+esc(i.n)+'</span></div>').join("")
+    ||'<div class="empty">Nothing matches.</div>';
+  el("palist").querySelectorAll("[data-k]").forEach(r=>r.onclick=()=>{palRows[+r.dataset.k].act();closePal();});
+}
+function openPal(){el("pal").classList.add("on");el("palin").value="";renderPal("");el("palin").focus();}
+function closePal(){el("pal").classList.remove("on");}
+el("palin").oninput=e=>renderPal(e.target.value);
+el("pal").onclick=e=>{if(e.target.id==="pal")closePal();};
+el("jumpin").onclick=openPal;
+document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPal();return;}
+  if(e.key==="Escape"){closePal();closeDrawer();closeRail();return;}
+  if(!el("pal").classList.contains("on"))return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault(); palSel=Math.max(0,Math.min(palRows.length-1,palSel+(e.key==="ArrowDown"?1:-1)));
+    el("palist").querySelectorAll(".palrow").forEach((r,k)=>r.classList.toggle("on",k===palSel));
+    const a=el("palist").querySelector(".palrow.on"); if(a)a.scrollIntoView({block:"nearest"});
+  }
+  if(e.key==="Enter"&&palRows[palSel]){palRows[palSel].act();closePal();}
+});
+
+/* ============================================================
+   WIRING
+   ============================================================ */
+function seg(id,fn){el(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  el(id).querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); fn(b.dataset);});}
+seg("oppfilter",d=>{oppF=d.f;renderOpp();});
+seg("oppsort",d=>{oppS=d.s;renderOpp();});
+seg("oppmode",d=>{oppMode=d.m;renderOpp();
+  toast(d.m==="plan"?"Spread across offers — each creative once"
+                    :"Raw ranking — your best offer will repeat");});
+seg("mmetric",d=>{mMetric=d.m;renderMatrix();});
+seg("mplat",d=>{mPlat=d.p;renderMatrix();});
+seg("monly",d=>{mOnly=d.o;renderMatrix();});
+seg("rangeseg",d=>{range=+d.r;toast("Range → last "+range+" days");});
+el("newdrop").onclick=()=>{ if(pairO&&pairA)openDrop(); else {go("opp");toast("Pick a pairing — the top row is your best one");} };
+el("agentbtn").onclick=()=>go("agents");
+el("a-fix").onclick=()=>{
+  const top=greedy(allPairs().sort((x,y)=>y.rev-x.rev),3);
+  top.forEach((p,i)=>DROPS.unshift({id:"dx"+i,o:p.o,a:p.a,p:(pagesFor(p.o)[0]||{}).id,
+    st:"armed",ch:["X","bio"],leads:0,when:"waiting on URL"}));
+  toast("Armed <b>3 drops</b> worth "+usd(top.reduce((s,p)=>s+p.rev,0))+" / mo");
+  go("drops");
+};
+el("newoffer").onclick=()=>openDrawer("New offer",
+  '<div class="field"><label>Name</label><input placeholder="e.g. Agent Ops Bootcamp"></div>'+
+  '<div class="field"><label>Price</label><input placeholder="$397"></div>'+
+  '<div class="field"><label>Who is it for</label><input placeholder="builders, ai"></div>'+
+  '<div class="field"><label>What it is</label><textarea placeholder="Describe it and we will draft the page copy and match it to your back catalogue."></textarea></div>',
+  '<button class="btn" id="dcancel">Create and draft a page</button>');
+el("offq").oninput=e=>renderOffers(e.target.value);
+el("leadq").oninput=e=>renderLeadRows(e.target.value);
+el("expcsv").onclick=()=>download("offerdeck-leads.csv",
+  "email,offer,source,synced,when\n"+LEADS.map(l=>[l.e,offer(l.o).n,l.src,l.sync,l.t].join(",")).join("\n"),"text/csv");
+el("expjson").onclick=()=>download("offerdeck-leads.json",
+  JSON.stringify(LEADS.map(l=>({email:l.e,offer:offer(l.o).n,source:l.src,synced:l.sync,age:l.t})),null,2),"application/json");
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function renderRail(){
+  const T=tried();
+  el("n-dead").textContent=BACKLOG.length-COVERED;
+  el("n-opp").textContent=allPairs().length;
+  el("n-bat").textContent=BATCHES.filter(b=>b.st!=="done").length;
+  el("n-drop").textContent=DROPS.filter(d=>d.st==="capturing"||d.st==="armed").length;
+  el("n-off").textContent=OFFERS.length;
+  el("n-pg").textContent=PAGES.length;
+  el("n-ld").textContent="2.4k";
+  el("n-ag").textContent="3";
+  el("n-tpl").textContent=TEMPLATES.length;
+  el("clusters").innerHTML=[
+    ["YouTube",61,"var(--violet)"],["Shorts",58,"var(--deep)"],["X",28,"var(--seq-6)"],
+    ["TikTok",0,"var(--seq-1)"],["Instagram",0,"var(--seq-1)"]
+  ].map(([n,v,c])=>'<div class="row"><span class="dot" style="background:'+c+'"></span>'+n+
+    '<span class="n">'+(v||"—")+'</span></div>').join("");
+  const m=LEADS_14.slice(7).reduce((a,b)=>a+b,0);
+  el("rf-leads").innerHTML=m+'<em>leads</em>';
+  el("rf-meter").style.width=Math.min(100,m/4)+"%";
+}
+function renderAll(){
+  renderRail(); renderTray();
+  if(view==="audit")renderAudit();
+  if(view==="opp")renderOpp();
+  if(view==="batches")renderBatches();
+  if(view==="board")renderMatrix();
+  if(view==="drops")renderDrops();
+  if(view==="offers")renderOffers(el("offq").value);
+  if(view==="pages")renderPages();
+  if(view==="leads")renderLeads();
+  if(view==="agents")renderAgents();
+  if(view==="templates")renderTemplates();
+  if(view==="settings")renderChannels();
+}
+let wasPhone=isPhone();
+let rzT=null;
+window.addEventListener("resize",()=>{
+  clearTimeout(rzT);
+  rzT=setTimeout(()=>{
+    const now=isPhone();
+    if(now!==wasPhone){wasPhone=now;closeRail();renderAll();}
+  },160);
+});
+
+let tick=12;
+setInterval(()=>{tick=tick>=58?8:tick+4;el("stamp").textContent="Updated "+tick+"s ago";},4000);
+renderAll();
+</script>
+</body>
+</html>
