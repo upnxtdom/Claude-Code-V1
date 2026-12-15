@@ -1,0 +1,5 @@
+# checker scratch, not part of the widget
+*.svg
+kept/
+start.js
+.rounds.json

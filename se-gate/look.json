@@ -1,0 +1,67 @@
+{
+  "level": 2,
+  "use": "personal",
+  "core": "Gate verdict (Cleared / Not cleared / A+ only / Done for today), live countdown to the next 5:30 AM PT window or time left in it, loss so far against the $250 limit as a bar, and the 3-item pre-trade checklist with its I'm up timer, taps, +$25 / +$50 loss and Undo.",
+  "asked": "SovereignEdge branding: ground #0B0D14, ink #F5EFE4, rust #8E3F22 as fill and accent, muted labels #B9AE9C. Serif headlines (Newsreader feel), monospace numbers and clock. Calm, flat, premium.",
+  "theme": false,
+  "build": "meds",
+  "things": [
+    "a gate arm at a crossing",
+    "a session clock face",
+    "a pre-flight checklist card",
+    "a risk fuel gauge draining",
+    "a trading-floor bell",
+    "a stamped pass with three stamps"
+  ],
+  "ideas": [
+    {
+      "name": "Gate arm",
+      "body": "One rust bar lies across the tile under the verdict; it is the gate. Closed it spans the full width solid rust; cleared it is a thin raised rail at the top with open dark space beneath.",
+      "holds": "Bar position = gate state. Verdict serif above it. Monospace countdown under it. Loss bar is the gate's own fill from the left.",
+      "detail": "No posts, no stripes, no chevrons, no crossing lights.",
+      "own": false,
+      "ground": "#0B0D14, #141823, #8E3F22, #F5EFE4, #B9AE9C; dark twin is the same (already night)",
+      "type": "default",
+      "rows": "Checklist rows: 44 pt, square empty box at leading, serif-ish label, no box background, divider-less.",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Risk column",
+      "body": "A tall capsule down the right side fills rust from the bottom as loss grows; the verdict and clock sit in the left column. At $250 the whole column is rust and bleeds into the tile.",
+      "holds": "Column height = loss / 250. Left column holds verdict, countdown, checklist count.",
+      "detail": "No tick marks, no dollar labels along the column.",
+      "own": false,
+      "ground": "#0B0D14, #1A1F2B, #8E3F22, #F5EFE4, #B9AE9C",
+      "type": "default",
+      "rows": "Rows squeezed to the left column, 38 pt, tick glyph only.",
+      "fit": 3,
+      "calm": false
+    },
+    {
+      "name": "Session strip",
+      "body": "A thin horizontal track across the top maps 5:30 to 8:00; a rust marker rides it, and the 7:00-8:00 third of the track is rust-tinted as the A+ zone. Verdict and big monospace clock beneath.",
+      "holds": "Marker x = now in the window. Tinted segment = A+ only. Clock = time left. Loss bar sits under the checklist.",
+      "detail": "No hour labels except 5:30 and 8:00 at the ends.",
+      "own": false,
+      "ground": "#0B0D14, #141823, #8E3F22, #F5EFE4, #B9AE9C",
+      "type": "default",
+      "rows": "Rows 42 pt, empty box at leading, label, no meta line.",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Plain pass",
+      "body": "A quiet dark card, no object at all. Serif verdict at the top left, one monospace figure beneath it, a single hairline rust rule, then the checklist and the loss bar in muted ink. Rust appears only on the verdict word and the filled part of the bar.",
+      "holds": "Verdict word carries state. Monospace figure = countdown or time left. Bar = loss / 250.",
+      "detail": "No shape, no gauge, no icon beyond the checklist boxes.",
+      "own": false,
+      "ground": "#0B0D14, #11141D, #8E3F22, #F5EFE4, #B9AE9C",
+      "type": "default",
+      "rows": "Rows 40 pt, hairline-bordered square box, serif label, muted hint on the timer row only.",
+      "fit": 4,
+      "calm": true
+    }
+  ],
+  "ownLook": true
+}

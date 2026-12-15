@@ -1,0 +1,21 @@
+{"skill": "55f45c6a.265b801f", "harness": "1.1", 
+  "name": "SE Gate",
+  "prompt": "An iPhone Home and Lock Screen widget called \"SE Gate\", a pre-trade gate for my NQ futures sessions. SovereignEdge branding: background #0B0D14, text #F5EFE4, rust #8E3F22 as the fill and accent, muted labels #B9AE9C; serif headlines (Newsreader feel), monospace numbers and clock; calm, flat, premium. Rules: trading days Mon, Tue, Thu, Fri; no trading Dec 28 to Jan 2; window 5:30 to 8:00 AM Pacific, and from 7:00 to 8:00 the gate turns rust and says \"A+ only\"; daily loss limit $250. States: (1) Closed: live countdown to the next 5:30 AM PT window, with the $250 limit shown. (2) Open: loss so far vs $250 as a bar, time left in the window, and a 3-item checklist - 30 mins after waking (an \"I'm up\" button starts a 30-minute timer and the box ticks itself when it ends), levels marked (tap to tick), committed risk + rules read (tap to tick); until all 3 are ticked the header says \"Not cleared\" instead of \"Cleared to trade\". (3) Limit hit: once loss reaches $250 the whole tile turns rust and says \"Done for today\", with the next session's day and time. Loss entry: buttons for +$25 and +$50 loss, plus Undo. Checklist and loss reset at the start of each trading day. Lock Screen: one line with the time to the next window, or the time left in this one.",
+  "look": {
+    "level": 2,
+    "style": "Gate arm",
+    "idea": "Whether the gate is open, and how much of the stop is gone",
+    "hero": "A live monospace countdown to the window, over a rust gate arm that fills with the loss",
+    "archetype": "number",
+    "palette": "near-black #0B0D14, bone ink #F5EFE4, rust #8E3F22 fill with an ember #C9663A accent, muted #B9AE9C labels",
+    "type": "default"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": [
+    {"kind": "clock", "origin": "asked", "words": "live countdown to the next 5:30 AM PT window", "every": "second"},
+    {"kind": "clock", "origin": "inferred", "every": 60}
+  ]
+}
