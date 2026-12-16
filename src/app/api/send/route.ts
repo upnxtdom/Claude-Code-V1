@@ -3,6 +3,8 @@ import { db, getSetting } from '@/lib/db';
 import { buildTokens, merge } from '@/lib/personalize';
 import { assemble } from '@/lib/render';
 import { sendEmail, htmlToText, activeProvider, fromHeader } from '@/lib/mailer';
+import { renderEmail, renderPlain } from '@/lib/blocks';
+import { DEFAULT_THEME } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -17,10 +19,15 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const {
-    name = 'Untitled', subject = '', html = '', preheader = '',
+    name = 'Untitled', subject = '', preheader = '',
     contactIds = [], mode = 'individual', dryRun = false,
-    nameFallback = 'there', minConfidence = 'medium',
+    nameFallback = 'there', minConfidence = 'medium', campaignId = null,
   } = body;
+  const html = body.blocks
+    ? (body.plain
+        ? renderPlain(body.blocks, { ...DEFAULT_THEME, ...(body.theme || {}) })
+        : renderEmail(body.blocks, { ...DEFAULT_THEME, ...(body.theme || {}) }))
+    : (body.html || '');
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -57,9 +64,11 @@ export async function POST(req: NextRequest) {
         const signature = getSetting('SIGNATURE_HTML', '');
         const opts = { nameFallback, minConfidence, senderName, senderEmail, unsubscribeUrl } as any;
 
-        const log = db().prepare(
-          `INSERT INTO sends (draft_name, subject, mode, recipient, status, error, provider, message_id) VALUES (?,?,?,?,?,?,?,?)`
+        const logStmt = db().prepare(
+          `INSERT INTO sends (draft_name, subject, mode, recipient, status, error, provider, message_id, campaign_id) VALUES (?,?,?,?,?,?,?,?,?)`
         );
+        const touch = db().prepare(`UPDATE contacts SET last_sent_at = datetime('now') WHERE email = ?`);
+        const log = (...a: any[]) => logStmt.run(...a, campaignId);
 
         emit({ type: 'start', total: rows.length, mode, dryRun, provider, from: dryRun ? '(dry run)' : fromHeader() });
 
@@ -76,7 +85,7 @@ export async function POST(req: NextRequest) {
               to: [senderEmail || bcc[0]], bcc, subject: finalSubject,
               html: finalHtml, text: htmlToText(finalHtml), listUnsubscribe: unsubscribeUrl,
             });
-            log.run(name, finalSubject, 'group', `BCC x${bcc.length}`, res.ok ? 'sent' : 'failed', res.error || null, res.provider, res.messageId || null);
+              log(name, finalSubject, 'group', `BCC x${bcc.length}`, res.ok ? 'sent' : 'failed', res.error || null, res.provider, res.messageId || null);
             emit({ type: 'progress', i: 1, total: 1, recipient: `${bcc.length} on BCC`, status: res.ok ? 'sent' : 'failed', error: res.error });
           }
           emit({ type: 'done', sent: 1, failed: 0 });
@@ -100,7 +109,8 @@ export async function POST(req: NextRequest) {
             to: [c.email], subject: finalSubject, html: finalHtml,
             text: htmlToText(finalHtml), listUnsubscribe: unsubscribeUrl,
           });
-          log.run(name, finalSubject, 'individual', c.email, res.ok ? 'sent' : 'failed', res.error || null, res.provider, res.messageId || null);
+          log(name, finalSubject, 'individual', c.email, res.ok ? 'sent' : 'failed', res.error || null, res.provider, res.messageId || null);
+          if (res.ok) touch.run(c.email);
           res.ok ? sent++ : failed++;
           emit({
             type: 'progress', i: i + 1, total: rows.length, recipient: c.email,

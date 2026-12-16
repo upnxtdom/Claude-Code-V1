@@ -153,6 +153,8 @@ export function htmlToText(html: string): string {
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    // a bullet glyph left alone on its line belongs to the line beneath it
+    .replace(/^[ \t]*(?:[•✓→]|(\d{1,2})[.)])[ \t]*\n+[ \t]*(?=\S)/gm, (_m, n) => (n ? `${n}. ` : '• '))
     .replace(/\n{3,}/g, '\n\n')
     .split('\n').map((l) => l.trim()).join('\n')
     .trim();

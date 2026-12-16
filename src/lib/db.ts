@@ -65,11 +65,39 @@ export function db(): Database.Database {
       sent_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS campaigns (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      subject TEXT NOT NULL DEFAULT '',
+      preheader TEXT NOT NULL DEFAULT '',
+      blocks TEXT NOT NULL DEFAULT '[]',
+      theme TEXT NOT NULL DEFAULT '{}',
+      plain INTEGER NOT NULL DEFAULT 0,
+      kind TEXT NOT NULL DEFAULT 'campaign',   -- campaign | template
+      status TEXT NOT NULL DEFAULT 'draft',    -- draft | scheduled | sending | sent
+      send_mode TEXT NOT NULL DEFAULT 'individual',
+      audience TEXT NOT NULL DEFAULT '[]',     -- contact ids captured at schedule time
+      scheduled_at TEXT,
+      sent_at TEXT,
+      stats TEXT NOT NULL DEFAULT '{}',
+      source TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,
       value TEXT
     );
   `);
+  // additive migrations — safe to run every boot
+  const cols = (t: string) => (_db!.prepare(`PRAGMA table_info(${t})`).all() as any[]).map((c) => c.name);
+  const cc = cols('contacts');
+  if (!cc.includes('tags')) _db.exec(`ALTER TABLE contacts ADD COLUMN tags TEXT NOT NULL DEFAULT ''`);
+  if (!cc.includes('last_sent_at')) _db.exec(`ALTER TABLE contacts ADD COLUMN last_sent_at TEXT`);
+  const sc = cols('sends');
+  if (!sc.includes('campaign_id')) _db.exec(`ALTER TABLE sends ADD COLUMN campaign_id INTEGER`);
+
   return _db;
 }
 

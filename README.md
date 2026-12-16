@@ -1,7 +1,10 @@
-# Inkwell — outbound email desk
+# Outpost
 
-Write it, personalize it, send it. Your list lives on your machine, in a SQLite file
-you own. No monthly seat fee, no platform that can deplatform you.
+A self-hosted email tool for cold outreach and list mail. Block-based builder, 51 designed
+templates, 14 copy frameworks from the people who actually sold things, your own contact
+database, and real sending over your own mailbox.
+
+It runs on your machine. No account, no seat fee, no third party holding your list.
 
 ---
 
@@ -9,102 +12,136 @@ you own. No monthly seat fee, no platform that can deplatform you.
 
 | | |
 |---|---|
-| **Design templates** | 8 responsive, Outlook-safe HTML emails — plus a plain-text letter, which beats all of them for cold outreach |
-| **Proven copy** | 14 frameworks from Halbert, Ogilvy, Hopkins, Schwartz, Caples, Sugarman, Collier, Kennedy, Abraham, Bencivenga, Kern + AIDA / PAS / BAB / QUEST |
-| **From scratch** | Visual editor and raw-HTML editor, switchable mid-write |
-| **Your own templates** | Save any draft to the library and reuse it forever |
-| **Contacts** | Paste a CSV, an export, or a messy blob of text — it digs the addresses out and merges duplicates |
-| **Lists** | Segment contacts into named lists; one contact can sit in many |
-| **Personalize** | Real first names, derived from the email address when the field is blank — honestly, with a confidence rating |
-| **Send** | Separate personalized emails (throttled) or one group email on BCC — your call, per campaign |
-| **Log** | Every send recorded: recipient, subject, status, error, message ID |
+| **Builder** | 18 block types, drag to reorder, click any block in the live preview to edit it. Desktop / mobile. |
+| **Templates** | 51 designed emails across 17 categories, plus 14 copy frameworks (Halbert, Ogilvy, Schwartz, Hopkins, Sugarman, Kennedy…). |
+| **Themes** | 12 presets. One theme object restyles all 51 templates at once. Colours, fonts, width, corner radius. |
+| **Contacts** | Import or paste anything — CSV, `Name <email>`, one per line. Tags, lists, search, bulk edit. |
+| **Personalize** | Uses a real first name when you have one, derives one from the address only when it can do it honestly, falls back otherwise. Never writes "Hi Info,". |
+| **Delivery** | Separate personalized emails (default, correct for outreach) or one group email with everyone on BCC. |
+| **Sending** | Your SMTP, or Resend. Throttled, streamed progress, per-send log. |
+| **Reports** | Sends, failures, provider errors, per-campaign history. |
+
+---
 
 ## Run it
 
 ```bash
 npm install
-cp .env.example .env     # optional — everything is also settable in the UI
+cp .env.example .env     # optional — you can do all of this in Settings instead
 npm run dev              # http://localhost:4321
 ```
 
-Production: `npm run build && npm start`.
+Data lives in `data/inkwell.db` (SQLite). It is gitignored. Back it up by copying the file.
 
-## Connect a mailbox
+---
 
-Open **Settings** in the top right. Two paths:
+## Connecting a mailbox
 
-**Your own mailbox (SMTP)** — recommended for cold outreach. A Gmail or Workspace
-address with an App Password. Looks human, lands in the inbox, caps around 500/day.
-Google Account → Security → 2-Step Verification → App passwords.
+Open **Settings**. Two options:
 
-**Resend** — when you outgrow Gmail. Needs a verified sending domain and an `re_…` key.
+**SMTP** — works with Google Workspace, Fastmail, your host, anything.
+For a Google Workspace or Gmail address you need an **App Password**, not your login
+password: Google Account → Security → 2-Step Verification → App passwords.
 
-Hit **Save & test connection** before your first real send. Settings live in the
-database, so `.env` is optional.
+```
+Host  smtp.gmail.com     Port  465     Secure  yes
+User  you@yourdomain.com
+Pass  the 16-character app password
+```
 
-## The personalization engine
+**Resend** — paste an API key. Your sending domain must be verified in Resend first.
 
-This is the part most tools get wrong. They turn `info@legacyelectric.com` into
-"Hi Info," and you have just announced that you are a robot.
+Then set your From name and From address. Send yourself a dry run before anything real.
 
-Inkwell rates every name before it uses it:
+---
 
-| Rating | Meaning | Example |
+## Personalization, honestly
+
+The whole point of the personalize button is that it refuses to guess badly.
+
+| Address | Result | Why |
 |---|---|---|
-| `on file` | Name stored on the contact | — |
-| `derived` | `first.last@` pattern — safe | `mike.johnson@` → **Mike** |
-| `guessed` | Single-token mailbox — probably a person | `sarah@` → **Sarah** |
-| `fallback` | Role mailbox, initial+surname, or a business word | `info@`, `dispatch@`, `d.sanchez@` → no name |
+| `mike.johnson@…` (first name on file) | **Mike** — *on file* | A stored field always wins |
+| `mike.johnson@robinsonplumbing.com` | **Mike** — *high* | `first.last` is a person |
+| `sarah@rmgair.com` | **Sarah** — *medium* | Single token that reads as a name |
+| `d.sanchez@…` | *fallback* | Initial + surname. The first name is unknowable |
+| `info@`, `dispatch@`, `sales@`, `office@` | *fallback* | Role mailbox. Nobody is called Info |
+| `DJ@djsac.com` | **DJ** | Two- and three-letter all-caps names stay as written |
 
-**Trust level** in the compose pane sets how far down that ladder you are willing to go.
-The preview tells you, per recipient, exactly which name ships and why.
+The **trust level** control decides how far down that list you are willing to go. The panel
+shows the split — real names / derived / falling back — before you send, not after.
 
 ### Merge tags
 
 `{{greeting}}` `{{first_name}}` `{{last_name}}` `{{full_name}}` `{{company}}` `{{city}}`
-`{{trade}}` `{{title}}` `{{email}}` `{{phone}}` `{{sender_name}}` `{{unsubscribe_url}}`
+`{{trade}}` `{{title}}` `{{sender_name}}` `{{sender_email}}` `{{unsubscribe_url}}`
 
-Any tag takes a fallback after a pipe: `{{city|your area}}`.
+Pipe a fallback onto any of them: `{{city|your area}}`, `{{trade|service}}`.
 
-**Use `{{greeting}}`.** It resolves to `Hi Mike,` when a name is known, `Hi Robinson
-Plumbing team,` when only the company is, and `Hi there,` when neither. It cannot
-produce a broken mail-merge, which is more than can be said for `Hi {{first_name}},`.
+`{{greeting}}` is the one that cannot break. It resolves to `Hi Mike,` → `Hi Robinson
+Plumbing team,` → `Hi there,` depending on what is actually known.
 
-## Separate vs group
+---
 
-**Separate emails** — one per person, each personalized, throttled by `SEND_DELAY_MS`.
-Lands in the inbox, invites a reply, nobody sees anyone else's address. Use this.
+## Separate emails vs one group email
 
-**One group email** — everyone on BCC, merge tags fall back. Fine for an announcement
-to people who know you. Poison for cold outreach.
+| | Separate | Group |
+|---|---|---|
+| Personalization | Per person | None possible |
+| Recipients see each other | No | On BCC, no — but one reply-all mistake and yes |
+| Deliverability | Normal | Flagged as bulk much faster |
+| Use it for | Outreach, anything that should read as written to one person | An announcement to people who already know you |
+
+Default is separate. That is almost always the right answer.
+
+---
 
 ## Guardrails
 
-- `MAX_RECIPIENTS_PER_CAMPAIGN` — fat-finger protection, default 200
-- `SEND_DELAY_MS` — throttle between sends, default 2000ms; raise it on a cold domain
-- Contacts marked `unsubscribed` or `bounced` are skipped automatically
-- `List-Unsubscribe` and `List-Unsubscribe-One-Click` headers on every send
-- Every email ships a plain-text part alongside the HTML — HTML-only is a spam signal
-- **Dry run** renders and logs the whole campaign without sending a byte
+- **Throttle** between sends (`SEND_DELAY_MS`, default 2000ms) so your domain is not
+  hammering a provider.
+- **Recipient cap** per campaign (`MAX_RECIPIENTS_PER_CAMPAIGN`, default 200).
+- **Unresolved tag check** — it will not let `{{company}}` ship as literal braces.
+- **`List-Unsubscribe` + one-click `List-Unsubscribe-Post`** on every message. Gmail and
+  Yahoo require this for bulk senders and it measurably helps inbox placement.
+- **multipart/alternative** — a real plain-text part is generated alongside the HTML. Mail
+  with no text part looks like spam to filters.
+- **Unsubscribed and bounced contacts are skipped** automatically.
+- **Dry run** renders and logs exactly what would be sent, and sends nothing.
 
-## CAN-SPAM, briefly
+### Before you send to strangers
 
-Cold B2B email is legal in the US. You need a real physical address or a working
-reply path, an honest subject line, and a working opt-out that you honor promptly.
-Put your address in the signature, keep the unsubscribe line, and act on every
-"stop" the day it arrives. Texting the same people without prior express consent
-is a different statute (TCPA) and a different risk — do not.
+Set up SPF, DKIM and DMARC on your sending domain. Without them your cold mail lands in
+spam no matter how good the copy is. CAN-SPAM also requires a real physical address and a
+working unsubscribe in commercial email — the footer block has both; fill them in.
 
-## Where things live
+---
+
+## What it deliberately does not do
+
+- **No open or click tracking.** Tracking pixels and rewritten links are among the strongest
+  spam signals in cold outreach. Reply rate is the only metric that matters anyway.
+- **No automations or drip sequences yet.** Follow-ups are sent as their own campaigns.
+- **Scheduled sends only fire while the app is running.** There is no background worker. If
+  you close it, the scheduled campaign waits until you open it again.
+- **No shared/multi-user mode.** It is your machine and your list.
+
+---
+
+## File map
 
 ```
-src/lib/personalize.ts    name derivation + merge engine
-src/lib/mailer.ts         SMTP + Resend adapters
-src/lib/render.ts         preheader injection, assembly
-src/data/designTemplates  the 8 HTML designs
-src/data/copyTemplates    the 14 copy frameworks
-src/app/api/*             contacts, lists, drafts, preview, send (NDJSON stream), settings, history
-data/inkwell.db           your contacts, lists, drafts, settings, send log — gitignored
+src/lib/blocks.ts        18 block types, HTML renderer, editable-canvas renderer
+src/lib/theme.ts         Theme type, 12 presets, font stacks
+src/lib/personalize.ts   Name derivation, confidence rating, merge tags
+src/lib/mailer.ts        SMTP + Resend adapters, html → text
+src/lib/render.ts        Preheader, signature, merge assembly
+src/lib/db.ts            SQLite schema and migrations
+src/data/templates.ts    51 designed templates
+src/data/copyTemplates.ts 14 copy frameworks + house rules
+src/components/          Builder, Inspector, Panels, Views
+src/app/api/             contacts, lists, tags, campaigns, templates, render, preview, send, settings, history
 ```
 
-Back up `data/inkwell.db`. That file is the business.
+Templates are block arrays, not HTML strings. That is why changing the theme restyles all
+51 of them at once, and why the thing you click in the preview is the thing that ships.

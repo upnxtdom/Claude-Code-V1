@@ -3,10 +3,19 @@ import { db, getSetting } from '@/lib/db';
 import { buildTokens, merge } from '@/lib/personalize';
 import { assemble, hasUnresolvedTags } from '@/lib/render';
 import { htmlToText } from '@/lib/mailer';
+import { renderEmail, renderPlain } from '@/lib/blocks';
+import { DEFAULT_THEME } from '@/lib/theme';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const { subject = '', html = '', preheader = '', contactIds = [], nameFallback = 'there', minConfidence = 'medium' } = await req.json();
+  const body = await req.json();
+  const { subject = '', preheader = '', contactIds = [], nameFallback = 'there', minConfidence = 'medium' } = body;
+  // Blocks are the source of truth; raw html is the escape hatch.
+  const html = body.blocks
+    ? (body.plain
+        ? renderPlain(body.blocks, { ...DEFAULT_THEME, ...(body.theme || {}) })
+        : renderEmail(body.blocks, { ...DEFAULT_THEME, ...(body.theme || {}) }))
+    : (body.html || '');
 
   const contacts = contactIds.length
     ? (db().prepare(`SELECT * FROM contacts WHERE id IN (${contactIds.map(() => '?').join(',')})`).all(...contactIds) as any[])
